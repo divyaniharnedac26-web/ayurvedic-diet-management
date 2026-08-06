@@ -140,8 +140,8 @@ export function RecipesTab({ profile }: { profile: UserProfile }) {
                       Ingredients
                     </h3>
                     <ul className="mt-4 space-y-2.5">
-                      {open.ingredients.map((ing) => (
-                        <li key={ing} className="flex items-start gap-2.5 text-sm leading-relaxed text-body">
+                      {open.ingredients.filter(Boolean).map((ing, i) => (
+                        <li key={`${ing}-${i}`} className="flex items-start gap-2.5 text-sm leading-relaxed text-body">
                           <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-mint" aria-hidden="true" />
                           {ing}
                         </li>
@@ -152,8 +152,8 @@ export function RecipesTab({ profile }: { profile: UserProfile }) {
                   <section>
                     <h3 className="font-serif text-lg font-semibold text-forest">Directions</h3>
                     <ol className="mt-4 space-y-4">
-                      {open.steps.map((step, i) => (
-                        <li key={step} className="flex items-start gap-3.5">
+                      {open.steps.filter(Boolean).map((step, i) => (
+                        <li key={`${step}-${i}`} className="flex items-start gap-3.5">
                           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-semibold text-primary-foreground">
                             {i + 1}
                           </span>
@@ -163,6 +163,94 @@ export function RecipesTab({ profile }: { profile: UserProfile }) {
                     </ol>
                   </section>
                 </div>
+
+                {/* Dedicated Metadata Sections */}
+                {(open.nutrition || (open.benefits && open.benefits.length > 0) || (open.substitutions && open.substitutions.length > 0) || (open.risks && open.risks.length > 0) || (open.references && open.references.length > 0)) && (
+                  <div className="mt-8 border-t border-border pt-6 space-y-6">
+                    {/* Nutrition facts row */}
+                    {open.nutrition && (
+                      <div className="rounded-xl bg-accent/40 p-4">
+                        <h4 className="font-serif text-xs font-semibold text-forest uppercase tracking-wider">Nutrition Summary</h4>
+                        <div className="mt-3 grid grid-cols-4 gap-4 text-center">
+                          <div className="bg-card p-2.5 rounded-lg border border-border">
+                            <span className="block text-[10px] text-label uppercase font-semibold">Calories</span>
+                            <span className="block text-sm font-bold text-forest mt-1">{open.nutrition.calories || 0} kcal</span>
+                          </div>
+                          <div className="bg-card p-2.5 rounded-lg border border-border">
+                            <span className="block text-[10px] text-label uppercase font-semibold">Protein</span>
+                            <span className="block text-sm font-bold text-forest mt-1">{open.nutrition.protein || 0} g</span>
+                          </div>
+                          <div className="bg-card p-2.5 rounded-lg border border-border">
+                            <span className="block text-[10px] text-label uppercase font-semibold">Fat</span>
+                            <span className="block text-sm font-bold text-forest mt-1">{open.nutrition.fat || 0} g</span>
+                          </div>
+                          <div className="bg-card p-2.5 rounded-lg border border-border">
+                            <span className="block text-[10px] text-label uppercase font-semibold">Carbs</span>
+                            <span className="block text-sm font-bold text-forest mt-1">{open.nutrition.carbohydrates || 0} g</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {/* Benefits & Risks */}
+                      {((open.benefits && open.benefits.length > 0) || (open.risks && open.risks.length > 0)) && (
+                        <div className="space-y-4">
+                          {open.benefits && open.benefits.length > 0 && (
+                            <div>
+                              <h4 className="font-serif text-sm font-semibold text-forest">Ayurvedic Benefits</h4>
+                              <ul className="mt-2 space-y-1.5 text-xs text-body list-disc pl-4 font-sans">
+                                {open.benefits.map((b: string, idx: number) => (
+                                  <li key={idx}>{b}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {open.risks && open.risks.length > 0 && (
+                            <div>
+                              <h4 className="font-serif text-sm font-semibold text-[color:var(--terracotta)]">Contraindications / Risks</h4>
+                              <ul className="mt-2 space-y-1.5 text-xs text-body list-disc pl-4 font-sans">
+                                {open.risks.map((r: string, idx: number) => (
+                                  <li key={idx}>{r}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Substitutions & References */}
+                      {((open.substitutions && open.substitutions.length > 0) || (open.references && open.references.length > 0)) && (
+                        <div className="space-y-4">
+                          {open.substitutions && open.substitutions.length > 0 && (
+                            <div>
+                              <h4 className="font-serif text-sm font-semibold text-forest">Recommended Substitutions</h4>
+                              <ul className="mt-2 space-y-1.5 text-xs text-body list-disc pl-4 font-sans">
+                                {open.substitutions.map((sub: any, idx: number) => (
+                                  <li key={idx}>
+                                    Replace <strong className="text-forest">&quot;{sub.original}&quot;</strong> with <strong className="text-forest">&quot;{sub.substitute}&quot;</strong> (Reason: {sub.reason})
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {open.references && open.references.length > 0 && (
+                            <div>
+                              <h4 className="font-serif text-sm font-semibold text-forest">Ancient Scripture References</h4>
+                              <ul className="mt-2 space-y-1.5 text-xs text-body list-disc pl-4 font-sans">
+                                {open.references.map((ref: any, idx: number) => (
+                                  <li key={idx}>
+                                    {ref.book} — {ref.chapter}, Page {ref.page}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </>
           )}

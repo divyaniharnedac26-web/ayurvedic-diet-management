@@ -23,12 +23,14 @@ type TabId = (typeof navItems)[number]['id']
 
 export function DashboardShell({
   profile,
+  plan,
   onUpdate,
   onRetakePrakriti,
   onRetakeWellness,
   onSignOut,
 }: {
   profile: UserProfile
+  plan?: any
   onUpdate: (patch: Partial<UserProfile>) => void
   onRetakePrakriti: () => void
   onRetakeWellness: () => void
@@ -40,7 +42,7 @@ export function DashboardShell({
     <WellnessProvider>
     <div className="min-h-screen bg-background">
       <div className="mx-auto flex max-w-[1400px] flex-col lg:flex-row">
-        <aside className="sticky top-0 z-30 border-b border-border bg-card lg:h-screen lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
+        <aside className="sticky top-0 z-30 border-b border-border bg-card lg:h-screen lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r print:hidden">
           <div className="flex items-center justify-between gap-4 px-6 py-5 lg:block">
             <div className="hidden lg:block">
               <BrandLogo />
@@ -86,11 +88,11 @@ export function DashboardShell({
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 px-5 py-8 md:px-8 lg:py-10">
+        <main className="min-w-0 flex-1 px-5 py-8 md:px-8 lg:py-10 print:p-0 print:m-0">
           <div key={tab} className="animate-fade-rise">
-            {tab === 'overview' && <OverviewTab profile={profile} />}
+            {tab === 'overview' && <OverviewTab profile={profile} plan={plan} />}
             {tab === 'recipes' && <RecipesTab profile={profile} />}
-            {tab === 'guidance' && <RecommendationsTab />}
+            {tab === 'guidance' && <RecommendationsTab plan={plan} />}
             {tab === 'analytics' && <AnalyticsTab />}
             {tab === 'profile' && (
               <ProfileTab

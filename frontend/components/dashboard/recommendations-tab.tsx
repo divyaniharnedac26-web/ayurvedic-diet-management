@@ -1,9 +1,69 @@
 'use client'
 
-import { dinacharya, foodsToAvoid, foodsToFavor, herbs } from '@/lib/ayur-data'
+import { doshaDetails, foodsToAvoid, foodsToFavor } from '@/lib/ayur-data'
 import { Check, Clock3, FlaskConical, X } from 'lucide-react'
 
-export function RecommendationsTab() {
+export function RecommendationsTab({ plan }: { plan?: any }) {
+  // Parse dynamic dinacharya and herbs from plan
+  let parsedDinacharya = []
+  let parsedHerbs = []
+  let dynamicFavor = foodsToFavor
+  let dynamicAvoid = foodsToAvoid
+
+  if (plan && plan.days && plan.days.length > 0) {
+    // 1. Dinacharya parsing
+    const rawDina = plan.days[0].dinacharya || []
+    parsedDinacharya = rawDina.map((str: string) => {
+      const dashIdx = str.indexOf('-')
+      const time = dashIdx > -1 ? str.substring(0, dashIdx).trim() : 'Routine'
+      const rest = dashIdx > -1 ? str.substring(dashIdx + 1).trim() : str
+      const colonIdx = rest.indexOf(':')
+      const title = colonIdx > -1 ? rest.substring(0, colonIdx).trim() : rest
+      const detail = colonIdx > -1 ? rest.substring(colonIdx + 1).trim() : ''
+      return { time, title, detail }
+    })
+
+    // 2. Herbs parsing
+    const rawHerbs = plan.days[0].herbs || []
+    parsedHerbs = rawHerbs.map((str: string) => {
+      const colonIdx = str.indexOf(':')
+      const name = colonIdx > -1 ? str.substring(0, colonIdx).trim() : 'Herbal Remedy'
+      const rest = colonIdx > -1 ? str.substring(colonIdx + 1).trim() : str
+      const parenIdx = rest.indexOf('(')
+      const dose = parenIdx > -1 ? rest.substring(0, parenIdx).trim() : rest
+      const use = parenIdx > -1 ? rest.substring(parenIdx + 1, rest.length - 1).trim() : 'Traditional Ayurvedic support'
+      return { name, dose, use }
+    })
+
+    // 3. Dynamic favor/avoid matching dominant dosha
+    const firstHerb = rawHerbs[0] || ''
+    let dominantDosha: 'vata' | 'pitta' | 'kapha' = 'vata'
+    if (firstHerb.includes('Shatavari')) {
+      dominantDosha = 'pitta'
+    } else if (firstHerb.includes('Trikatu')) {
+      dominantDosha = 'kapha'
+    }
+    const details = doshaDetails.find((d) => d.key === dominantDosha)
+    if (details) {
+      dynamicFavor = details.foodsToFavor
+      dynamicAvoid = details.foodsToAvoid
+    }
+  } else {
+    // Fallbacks if plan is not loaded
+    parsedDinacharya = [
+      { time: '6:00 AM', title: 'Wake before sunrise', detail: 'Warm water with ginger, tongue scraping, elimination' },
+      { time: '6:30 AM', title: 'Abhyanga & movement', detail: 'Sesame oil self-massage, 20 min gentle yoga' },
+      { time: '7:15 AM', title: 'Pranayama & meditation', detail: 'Nadi Shodhana followed by 10 min stillness' },
+      { time: '8:00 AM', title: 'Light warm breakfast', detail: 'Spiced porridge or stewed fruit' },
+      { time: '12:30 PM', title: 'Primary meal of the day', detail: 'Largest meal while Agni peaks at midday' },
+    ]
+    parsedHerbs = [
+      { name: 'Ashwagandha', use: 'Grounds Vata, rebuilds Ojas', dose: '1/2 tsp in warm milk at night' },
+      { name: 'Triphala', use: 'Gentle elimination and Ama clearing', dose: '1 tsp steeped in water before bed' },
+      { name: 'Brahmi', use: 'Calms an overactive mind', dose: '1/4 tsp with ghee in the morning' },
+    ]
+  }
+
   return (
     <div className="space-y-6">
       <header>
@@ -24,7 +84,7 @@ export function RecommendationsTab() {
               Foods to favour
             </h3>
             <ul className="mt-3 space-y-2.5">
-              {foodsToFavor.map((f) => (
+              {dynamicFavor.map((f) => (
                 <li key={f} className="flex items-start gap-2.5 rounded-lg bg-veg-tint px-3 py-2 text-sm leading-relaxed text-forest">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-veg" />
                   {f}
@@ -39,7 +99,7 @@ export function RecommendationsTab() {
               Foods to avoid
             </h3>
             <ul className="mt-3 space-y-2.5">
-              {foodsToAvoid.map((f) => (
+              {dynamicAvoid.map((f) => (
                 <li
                   key={f}
                   className="flex items-start gap-2.5 rounded-lg bg-nonveg-tint px-3 py-2 text-sm leading-relaxed text-foreground"
@@ -60,7 +120,7 @@ export function RecommendationsTab() {
           <p className="mt-1.5 text-sm text-body">Dinacharya from waking to rest.</p>
 
           <ol className="relative mt-6 space-y-5 border-l border-border pl-6">
-            {dinacharya.map((d) => (
+            {parsedDinacharya.map((d) => (
               <li key={d.time} className="relative">
                 <span
                   className="absolute -left-[1.9rem] top-1 size-3 rounded-full border-2 border-card bg-mint"
@@ -68,7 +128,7 @@ export function RecommendationsTab() {
                 />
                 <p className="text-xs font-semibold tracking-wide text-sage">{d.time}</p>
                 <p className="mt-0.5 text-sm font-medium text-foreground">{d.title}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-label">{d.detail}</p>
+                {d.detail && <p className="mt-0.5 text-xs leading-relaxed text-label">{d.detail}</p>}
               </li>
             ))}
           </ol>
@@ -82,7 +142,7 @@ export function RecommendationsTab() {
           <p className="mt-1.5 text-sm text-body">Introduce one at a time and observe your response.</p>
 
           <ul className="mt-6 space-y-3">
-            {herbs.map((h) => (
+            {parsedHerbs.map((h) => (
               <li
                 key={h.name}
                 className="rounded-xl border border-border bg-background p-4 transition-smooth hover:border-mint/60 hover:bg-accent/50"

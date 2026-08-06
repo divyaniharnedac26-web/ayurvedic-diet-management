@@ -1,6 +1,5 @@
-'use client'
-
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, useState, useEffect, type ReactNode } from 'react'
+import { ProgressService } from '@/lib/api/progressService'
 
 export type WellnessState = {
   waterMl: number
@@ -26,12 +25,29 @@ type WellnessContextValue = {
 
 const WellnessContext = createContext<WellnessContextValue | null>(null)
 
-// TODO: Habit tracker / hydration / meals tracking: There is no tracker backend endpoint yet in patient-service/food-ai-service. Keeping it on localStorage for now.
 export function WellnessProvider({ children }: { children: ReactNode }) {
   const [waterMl, setWaterMlState] = useState(1250)
   const [meditationMin, setMeditationMinState] = useState(12)
   const [sleepHrs, setSleepHrsState] = useState(6.5)
   const [steps, setStepsState] = useState(4200)
+
+  // Load metrics from backend on mount
+  useEffect(() => {
+    const loadBackendMetrics = async () => {
+      try {
+        const today = await ProgressService.getToday()
+        if (today) {
+          if (typeof today.waterIntakeMl === 'number') setWaterMlState(today.waterIntakeMl)
+          if (typeof today.meditationMins === 'number') setMeditationMinState(today.meditationMins)
+          if (typeof today.sleepHours === 'number') setSleepHrsState(today.sleepHours)
+          if (typeof today.stepsWalked === 'number') setStepsState(today.stepsWalked)
+        }
+      } catch (err) {
+        console.error('Failed to load metrics from progress backend:', err)
+      }
+    }
+    loadBackendMetrics()
+  }, [])
 
   // Sync state to local storage for persistence across tab refresh/reloads
   useMemo(() => {
@@ -59,24 +75,28 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
   const setWaterMl = (fn: (v: number) => number) => setWaterMlState((v) => {
     const next = Math.max(0, fn(v))
     saveState({ waterMl: next })
+    ProgressService.logProgress({ waterIntakeMl: next, waterTargetMl: TARGETS.waterMl }).catch(() => {})
     return next
   })
   
   const setMeditationMin = (fn: (v: number) => number) => setMeditationMinState((v) => {
     const next = Math.max(0, fn(v))
     saveState({ meditationMin: next })
+    ProgressService.logProgress({ meditationMins: next, meditationTargetMins: TARGETS.meditationMin }).catch(() => {})
     return next
   })
   
   const setSleepHrs = (fn: (v: number) => number) => setSleepHrsState((v) => {
     const next = Math.max(0, +fn(v).toFixed(1))
     saveState({ sleepHrs: next })
+    ProgressService.logProgress({ sleepHours: next, sleepTargetHours: TARGETS.sleepHrs }).catch(() => {})
     return next
   })
   
   const setSteps = (fn: (v: number) => number) => setStepsState((v) => {
     const next = Math.max(0, fn(v))
     saveState({ steps: next })
+    ProgressService.logProgress({ stepsWalked: next, stepsTarget: TARGETS.steps }).catch(() => {})
     return next
   })
 

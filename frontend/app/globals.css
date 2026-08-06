@@ -305,3 +305,46 @@
 .animate-fade-rise {
   animation: fade-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+@media print {
+  /* Hide screen-only layouts */
+  aside,
+  nav,
+  button,
+  .print\:hidden {
+    display: none !important;
+  }
+  
+  /* Reset display, heights, and positions to prevent truncation and clip */
+  html, body, #__next, [data-reactroot], main, .min-h-screen, .flex, .grid {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-y: visible !important;
+    position: static !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-shadow: none !important;
+  }
+  
+  /* Avoid page breaks inside table rows and cards */
+  tr, td, th, .page-break-inside-avoid {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+  
+  body {
+    padding: 15mm 15mm 15mm 15mm !important;
+  }
+}
+
+@page {
+  size: auto;
+  margin: 0mm; /* removes browser header/footer templates (date, title, URL) */
+}

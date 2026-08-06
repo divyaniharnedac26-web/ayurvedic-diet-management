@@ -1,9 +1,15 @@
 import client from './client'
 
 export const FoodAiService = {
-  async getMenu() {
-    const response = await client.get('/food-ai/menu')
+  async getMenu(dietary?: string) {
+    const url = dietary ? `/food-ai/menu?dietary=${dietary}` : '/food-ai/menu'
+    const response = await client.get(url)
     return response.data || []
+  },
+
+  async getPlan() {
+    const response = await client.get('/food-ai/plan')
+    return response.data
   },
 
   async getRecipeRecommendation(recipeId: number | string) {

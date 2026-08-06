@@ -45,8 +45,13 @@ export const AuthService = {
   },
 
   async getMyProfile() {
-    const response = await client.get('/patients/profile/me')
-    return response.data
+    try {
+      const response = await client.get('/patients/profile/me')
+      return response.data
+    } catch (err) {
+      console.warn('[AuthService] Failed to load my profile:', err)
+      return null
+    }
   },
 
   async getPatientContext() {

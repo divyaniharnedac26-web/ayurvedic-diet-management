@@ -13,6 +13,8 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -68,5 +70,21 @@ class ProgressServiceTests {
         // Then
         Assertions.assertNotNull(result);
         Assertions.assertEquals(50, result.getAdherencePercentage()); // Average of 50%, 50%, 50%, 50%
+    }
+
+    @Test
+    void testGetHistoricalMetrics_ReturnsEmptyListWhenNoData() {
+        // Given
+        Long userId = 1L;
+        Mockito.when(dailyMetricsRepository.findByUserIdAndDateBetweenOrderByDateAsc(
+                eq(userId), any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(Collections.emptyList());
+
+        // When
+        List<DailyMetricsDTO> result = progressService.getHistoricalMetrics(userId, 7);
+
+        // Then
+        Assertions.assertNotNull(result);
+        Assertions.assertTrue(result.isEmpty());
     }
 }

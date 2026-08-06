@@ -24,6 +24,7 @@ export default function Page() {
   const [step, setStep] = useState<Step>('landing')
   const [profile, setProfile] = useState<UserProfile>(emptyProfile)
   const [renderTrigger, setRenderTrigger] = useState(0)
+  const [plan, setPlan] = useState<any>(null)
 
   const forceRender = () => setRenderTrigger((prev) => prev + 1)
   const update = (patch: Partial<UserProfile>) => setProfile((p) => ({ ...p, ...patch }))
@@ -31,9 +32,10 @@ export default function Page() {
   const refreshProfile = async () => {
     try {
       const me = await AuthService.getMyProfile()
-      const vata = me.assessmentResult?.vataScore || 33
-      const pitta = me.assessmentResult?.pittaScore || 33
-      const kapha = me.assessmentResult?.kaphaScore || 34
+      if (!me) return
+      const vata = me.assessmentResult?.prakriti?.vata || me.assessmentResult?.vataScore || 33
+      const pitta = me.assessmentResult?.prakriti?.pitta || me.assessmentResult?.pittaScore || 33
+      const kapha = me.assessmentResult?.prakriti?.kapha || me.assessmentResult?.kaphaScore || 34
       update({
         fullName: me.firstName + ' ' + me.lastName,
         email: me.email,
@@ -62,9 +64,10 @@ export default function Page() {
         if (token) {
           try {
             const me = await AuthService.getMyProfile()
-            const vata = me.assessmentResult?.prakriti.vata || 33
-            const pitta = me.assessmentResult?.prakriti.pitta || 33
-            const kapha = me.assessmentResult?.prakriti.kapha || 34
+            if (!me) return
+            const vata = me.assessmentResult?.prakriti?.vata || me.assessmentResult?.vataScore || 33
+            const pitta = me.assessmentResult?.prakriti?.pitta || me.assessmentResult?.pittaScore || 33
+            const kapha = me.assessmentResult?.prakriti?.kapha || me.assessmentResult?.kaphaScore || 34
 
             // Reconstruct name/dateOfBirth/gender from cached user details
             const cachedUserStr = localStorage.getItem('user_details')
@@ -103,12 +106,27 @@ export default function Page() {
     initSession()
   }, [])
 
+  // Fetch dynamic plan when dashboard loads
+  useEffect(() => {
+    if (step === 'dashboard') {
+      const loadPlan = async () => {
+        try {
+          const planData = await FoodAiService.getPlan()
+          setPlan(planData)
+        } catch (err) {
+          console.error('Failed to load dynamic plan:', err)
+        }
+      }
+      loadPlan()
+    }
+  }, [step, profile.planScope, profile.city, profile.season])
+
   // Fetch dynamic menu when dashboard loads
   useEffect(() => {
     if (step === 'dashboard') {
       const loadMenu = async () => {
         try {
-          const menuData = await FoodAiService.getMenu()
+          const menuData = await FoodAiService.getMenu(profile.diet)
           if (menuData && menuData.length > 0) {
             // Mutate the frozen recipes array in-place!
             recipes.length = 0
@@ -124,7 +142,7 @@ export default function Page() {
                 meal: meals[index % meals.length] as any,
                 dosha: 'Tri-Doshic', // default fallback
                 time: '30 min', // default fallback
-                diet: profile.diet, // dynamically match search filter
+                diet: item.diet || (profile.diet === 'veg' ? 'veg' : 'nonveg'),
                 image: item.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80',
                 
                 get summary() {
@@ -154,21 +172,15 @@ Remarks: ${loadedRec.reason}`
                 
                 get ingredients() {
                   if (loadedRec) {
-                    const list = [
-                      'NUTRITION SUMMARY:',
-                      `- Calories: ${loadedRec.nutritionSummary?.calories || 0} kcal`,
-                      `- Protein: ${loadedRec.nutritionSummary?.protein || 0} g`,
-                      `- Fat: ${loadedRec.nutritionSummary?.fat || 0} g`,
-                      `- Carbohydrates: ${loadedRec.nutritionSummary?.carbohydrates || 0} g`,
-                      '',
-                      'RECOMMENDED SUBSTITUTIONS:',
-                    ]
-                    if (loadedRec.ingredientChanges && loadedRec.ingredientChanges.length > 0) {
-                      loadedRec.ingredientChanges.forEach((c: any) => {
-                        list.push(`• Replace "${c.original}" with "${c.substitute}" (Reason: ${c.reason})`)
+                    const list: string[] = []
+                    if (loadedRec.ingredients) {
+                      const rawIngs = loadedRec.ingredients.split(',')
+                      rawIngs.forEach((ing: string) => {
+                        const trimmed = ing.trim()
+                        if (trimmed) {
+                          list.push(trimmed.charAt(0).toUpperCase() + trimmed.slice(1))
+                        }
                       })
-                    } else {
-                      list.push('• None! This recipe is fully compatible as-is.')
                     }
                     return list
                   }
@@ -177,23 +189,40 @@ Remarks: ${loadedRec.reason}`
                 
                 get steps() {
                   if (loadedRec) {
-                    const list = [
-                      'AYURVEDIC BENEFITS:',
-                      ...(loadedRec.benefits || []).map((b: string) => `• ${b}`),
-                      '',
-                      'CONTRAINDICATIONS / RISKS:',
-                      ...(loadedRec.risks || []).map((r: string) => `• ${r}`),
-                      '',
-                    ]
-                    if (loadedRec.bookReferences && loadedRec.bookReferences.length > 0) {
-                      list.push('ANCIENT SCRIPTURE REFERENCES (RAG):')
-                      loadedRec.bookReferences.forEach((ref: any) => {
-                        list.push(`• ${ref.book} — ${ref.chapter}, Page ${ref.page}`)
+                    const list: string[] = []
+                    if (loadedRec.instructions) {
+                      const rawSteps = loadedRec.instructions.split(/\.\s+|\n+/)
+                      rawSteps.forEach((step: string) => {
+                        const trimmed = step.trim()
+                        if (trimmed) {
+                          const formatted = trimmed.endsWith('.') ? trimmed : trimmed + '.'
+                          list.push(formatted)
+                        }
                       })
                     }
                     return list
                   }
-                  return ['Please wait while the Ollama LLM and Qdrant database evaluate this recipe...']
+                  return ['Please wait while the system evaluates this recipe...']
+                },
+
+                get benefits() {
+                  return loadedRec?.benefits || []
+                },
+
+                get nutrition() {
+                  return loadedRec?.nutritionSummary || null
+                },
+
+                get substitutions() {
+                  return loadedRec?.ingredientChanges || []
+                },
+
+                get risks() {
+                  return loadedRec?.risks || []
+                },
+
+                get references() {
+                  return loadedRec?.bookReferences || []
                 },
               }
               
@@ -246,9 +275,10 @@ Remarks: ${loadedRec.reason}`
       }
 
       const me = await AuthService.getMyProfile()
-      const vata = me.assessmentResult?.prakriti.vata || 33
-      const pitta = me.assessmentResult?.prakriti.pitta || 33
-      const kapha = me.assessmentResult?.prakriti.kapha || 34
+      if (!me) return
+      const vata = me.assessmentResult?.prakriti?.vata || me.assessmentResult?.vataScore || 33
+      const pitta = me.assessmentResult?.prakriti?.pitta || me.assessmentResult?.pittaScore || 33
+      const kapha = me.assessmentResult?.prakriti?.kapha || me.assessmentResult?.kaphaScore || 34
 
       update({
         name: userDetails.name,
@@ -415,6 +445,7 @@ Remarks: ${loadedRec.reason}`
       {step === 'dashboard' && (
         <DashboardShell
           profile={profile}
+          plan={plan}
           onUpdate={handleProfileUpdate}
           onRetakePrakriti={() => setStep('quiz-prakriti')}
           onRetakeWellness={() => setStep('quiz-wellness')}

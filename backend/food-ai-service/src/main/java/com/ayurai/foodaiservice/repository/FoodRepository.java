@@ -14,4 +14,6 @@ public interface FoodRepository extends JpaRepository<Food, Long> {
     List<Food> findLimitedFoods(Pageable pageable);
     
     List<Food> findByRecipeNameContainingIgnoreCase(String name, Pageable pageable);
+    
+    List<Food> findByVegNonVegIgnoreCase(String vegNonVeg, Pageable pageable);
 }

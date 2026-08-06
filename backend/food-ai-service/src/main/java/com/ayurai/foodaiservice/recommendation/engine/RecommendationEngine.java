@@ -157,6 +157,8 @@ public class RecommendationEngine {
                 .benefits(generateBenefits(food, status))
                 .risks(generateRisks(food, status, agni))
                 .bookReferences(generateReferences(food))
+                .ingredients(food.getIngredients())
+                .instructions(food.getTranslatedInstructions())
                 .build();
 
         saveHistory(userId, recipeId, response);
@@ -184,6 +186,8 @@ public class RecommendationEngine {
                         .benefits(Collections.emptyList())
                         .risks(Collections.emptyList())
                         .bookReferences(generateReferences(food))
+                        .ingredients(food.getIngredients())
+                        .instructions(food.getTranslatedInstructions())
                         .build());
             }
         }
@@ -227,6 +231,8 @@ public class RecommendationEngine {
                 .benefits(List.of("None"))
                 .risks(List.of("Severe allergic/glycemic risk or incompatible pairing"))
                 .bookReferences(generateReferences(food))
+                .ingredients(food.getIngredients())
+                .instructions(food.getTranslatedInstructions())
                 .build();
     }
 

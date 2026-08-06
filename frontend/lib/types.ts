@@ -35,7 +35,7 @@ export const emptyProfile: UserProfile = {
   season: '',
   method: null,
   planScope: '7-Day Weekly Rhythm Plan',
-  dosha: { vata: 42, pitta: 36, kapha: 22 },
+  dosha: { vata: 0, pitta: 0, kapha: 0 },
   ongoingTreatments: '',
   allergies: [],
 }

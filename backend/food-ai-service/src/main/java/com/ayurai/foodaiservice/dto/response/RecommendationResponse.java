@@ -19,6 +19,8 @@ public class RecommendationResponse {
     private List<String> benefits;
     private List<String> risks;
     private List<BookReferenceDTO> bookReferences;
+    private String ingredients;
+    private String instructions;
 
     @Data
     @Builder

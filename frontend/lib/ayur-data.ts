@@ -204,6 +204,11 @@ export type Recipe = {
   summary: string
   ingredients: string[]
   steps: string[]
+  benefits?: string[]
+  nutrition?: { calories: number; protein: number; fat: number; carbohydrates: number } | null
+  substitutions?: { original: string; substitute: string; reason: string }[]
+  risks?: string[]
+  references?: { book: string; chapter: string; page: number }[]
 }
 
 export const recipes: Recipe[] = [

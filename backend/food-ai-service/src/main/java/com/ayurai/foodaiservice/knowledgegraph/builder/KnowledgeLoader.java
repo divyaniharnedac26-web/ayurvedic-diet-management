@@ -38,17 +38,23 @@ public class KnowledgeLoader implements CommandLineRunner {
             return;
         }
 
-        long count = foodRepository.count();
-        if (count > 0) {
-            log.info("Database already contains {} recipes. Skipping CSV ingestion.", count);
+        boolean isFixedLoaded = knowledgeNodeRepository.findByNodeTypeAndName("METADATA", "FIXED_DATASET_LOADED_V2").isPresent();
+        if (!isFixedLoaded) {
+            log.info("FIXED dataset flag not found. Wiping old tables to perform fresh load of FIXED dataset...");
+            jdbcTemplate.execute("DELETE FROM recommendation_history");
+            jdbcTemplate.execute("DELETE FROM knowledge_edges");
+            jdbcTemplate.execute("DELETE FROM knowledge_nodes");
+            jdbcTemplate.execute("DELETE FROM foods");
+        } else {
+            log.info("New FIXED dataset already loaded. Skipping ingestion.");
             return;
         }
 
-        String csvPath = "recipe_updated_ayurveda_enriched.csv";
+        String csvPath = "recipe_updated_ayurveda_enriched_FIXED.csv";
         // Check local desktop path if default fails
         File csvFile = new File(csvPath);
         if (!csvFile.exists()) {
-            csvPath = "c:\\Users\\asus\\Desktop\\ayurdhansampada\\recipe_updated_ayurveda_enriched.csv";
+            csvPath = "c:\\Users\\asus\\Desktop\\ayurdhansampada\\recipe_updated_ayurveda_enriched_FIXED.csv";
             csvFile = new File(csvPath);
         }
 
@@ -69,12 +75,32 @@ public class KnowledgeLoader implements CommandLineRunner {
             while ((line = br.readLine()) != null && currentCount < limit) {
                 List<String> columns = parseCsvLine(line);
                 if (columns.size() >= 14) {
+                    String rawVegNonVeg = truncate(columns.get(4), 100);
+                    String ingredientsVal = columns.get(12);
+                    String nameVal = columns.get(0);
+                    
+                    String ingredientsLower = ingredientsVal != null ? ingredientsVal.toLowerCase() : "";
+                    String nameLower = nameVal != null ? nameVal.toLowerCase() : "";
+                    
+                    boolean hasNonVegKeywords = ingredientsLower.contains("chicken") || ingredientsLower.contains("fish") || 
+                                                ingredientsLower.contains("meat") || ingredientsLower.contains("mutton") || 
+                                                ingredientsLower.contains("egg") || ingredientsLower.contains("beef") || 
+                                                ingredientsLower.contains("pork") || ingredientsLower.contains("shrimp") || 
+                                                ingredientsLower.contains("prawn") || ingredientsLower.contains("salmon") ||
+                                                ingredientsLower.contains("tuna") || ingredientsLower.contains("crab") ||
+                                                ingredientsLower.contains("lobster") || ingredientsLower.contains("anchovy") ||
+                                                ingredientsLower.contains("duck") || ingredientsLower.contains("bacon");
+                    
+                    if (hasNonVegKeywords || nameLower.contains("chicken") || nameLower.contains("fish") || nameLower.contains("mutton") || nameLower.contains("egg")) {
+                        rawVegNonVeg = "Non-Vegetarian";
+                    }
+
                     Food food = Food.builder()
-                            .recipeName(truncate(columns.get(0), 255))
+                            .recipeName(truncate(nameVal, 255))
                             .cuisine(truncate(columns.get(1), 255))
                             .totalTimeInMins(parseInteger(columns.get(2)))
                             .ingredientCount(parseInteger(columns.get(3)))
-                            .vegNonVeg(truncate(columns.get(4), 100))
+                            .vegNonVeg(rawVegNonVeg)
                             .digestibility(truncate(columns.get(5), 255))
                             .agniImpact(truncate(columns.get(6), 255))
                             .doshaEffectVataPittaKapha(truncate(columns.get(7), 255))
@@ -82,7 +108,7 @@ public class KnowledgeLoader implements CommandLineRunner {
                             .contraindications(truncate(columns.get(9), 500))
                             .ageGroup(truncate(columns.get(10), 255))
                             .healthGoal(truncate(columns.get(11), 255))
-                            .ingredients(columns.get(12))
+                            .ingredients(ingredientsVal)
                             .extractedImageUrl(truncate(columns.get(13), 1000))
                             .translatedInstructions(columns.size() > 14 ? columns.get(14) : "")
                             .build();
@@ -100,6 +126,15 @@ public class KnowledgeLoader implements CommandLineRunner {
         log.info("Recipes saved. Rebuilding Knowledge Graph relationships...");
 
         buildKnowledgeGraph();
+
+        // Save METADATA node to prevent re-ingestion next boot
+        knowledgeNodeRepository.save(
+                KnowledgeNodeEntity.builder()
+                        .nodeType("METADATA")
+                        .name("FIXED_DATASET_LOADED_V2")
+                        .referenceId("fixed_loaded")
+                        .build()
+        );
 
         long endTime = System.currentTimeMillis();
         log.info("Ayurvedic Ingestion completed in {} ms.", (endTime - startTime));

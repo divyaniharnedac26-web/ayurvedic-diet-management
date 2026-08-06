@@ -5,6 +5,8 @@ import com.ayurai.foodaiservice.dto.response.RecommendationResponse;
 import com.ayurai.foodaiservice.entity.Food;
 import com.ayurai.foodaiservice.repository.FoodRepository;
 import com.ayurai.foodaiservice.recommendation.engine.RecommendationEngine;
+import com.ayurai.foodaiservice.dto.response.PlanResponse;
+import com.ayurai.foodaiservice.service.PlanService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,18 +27,36 @@ public class FoodAiController {
 
     private final FoodRepository foodRepository;
     private final RecommendationEngine recommendationEngine;
+    private final PlanService planService;
+
+    @GetMapping("/plan")
+    public ResponseEntity<PlanResponse> generatePlan(HttpServletRequest request) {
+        Long userId = getUserId(request);
+        log.info("Request received: Generate Ayurvedic plan for user ID {}", userId);
+        PlanResponse response = planService.generatePlan(userId);
+        return ResponseEntity.ok(response);
+    }
 
     @GetMapping("/menu")
-    public ResponseEntity<List<MenuItemResponse>> getMenu() {
-        log.info("Request received: Get recipe menu list");
-        // Return first 20 recipes from database as menu options
-        List<Food> foods = foodRepository.findLimitedFoods(PageRequest.of(0, 20));
+    public ResponseEntity<List<MenuItemResponse>> getMenu(
+            @RequestParam(value = "dietary", required = false) String dietary
+    ) {
+        log.info("Request received: Get recipe menu list, dietary filter: {}", dietary);
+        
+        List<Food> foods;
+        if (dietary != null && !dietary.isBlank()) {
+            String filterVal = dietary.equalsIgnoreCase("veg") ? "Vegetarian" : "Non-Vegetarian";
+            foods = foodRepository.findByVegNonVegIgnoreCase(filterVal, PageRequest.of(0, 40));
+        } else {
+            foods = foodRepository.findLimitedFoods(PageRequest.of(0, 40));
+        }
         
         List<MenuItemResponse> menu = foods.stream()
                 .map(f -> MenuItemResponse.builder()
                         .id(f.getId())
                         .title(f.getRecipeName())
                         .image(f.getExtractedImageUrl() != null && !f.getExtractedImageUrl().isBlank() ? f.getExtractedImageUrl() : "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80")
+                        .diet("Non-Vegetarian".equalsIgnoreCase(f.getVegNonVeg()) ? "nonveg" : "veg")
                         .build())
                 .collect(Collectors.toList());
                 

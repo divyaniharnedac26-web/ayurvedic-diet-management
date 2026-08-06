@@ -10,4 +10,5 @@ public class MenuItemResponse {
     private Long id;
     private String title;
     private String image;
+    private String diet;
 }
