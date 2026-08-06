@@ -1,0 +1,267 @@
+{
+	"info": {
+		"_postman_id": "c62fb240-a359-4ee4-a82f-2d7c5bebf341",
+		"name": "AyurDhansampada - Milestone 2",
+		"description": "Collection covering authentication flows, profile retrieval, profile updates, and quiz submissions in AyurDhansampada.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Register User",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"firstName\": \"Ayur\",\n  \"lastName\": \"User\",\n  \"email\": \"user@ayurai.com\",\n  \"password\": \"securePassword123\",\n  \"gender\": \"Female\",\n  \"dateOfBirth\": \"1995-05-15\",\n  \"height\": 165,\n  \"weight\": 58,\n  \"country\": \"India\",\n  \"dietaryPreference\": \"Vegetarian\",\n  \"allergies\": [\"Peanuts\"]\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/auth/register",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"register"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Login User",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"user@ayurai.com\",\n  \"password\": \"securePassword123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/auth/login",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Refresh Token",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/auth/refresh",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"refresh"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Profile (Me)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{accessToken}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8080/api/v1/patients/profile/me",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"patients",
+						"profile",
+						"me"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update Profile",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{accessToken}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"heightCm\": 168,\n  \"weightKg\": 57,\n  \"activityLevel\": \"Moderate\",\n  \"foodPreference\": \"Vegetarian\",\n  \"goal\": \"7-Day Weekly Rhythm Plan\",\n  \"country\": \"India\",\n  \"state\": \"Maharashtra\",\n  \"city\": \"Mumbai\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/patients/profile/me",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"patients",
+						"profile",
+						"me"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Submit Prakriti Quiz",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{accessToken}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"answers\": [\"A\", \"B\", \"C\", \"D\"]\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/patients/assessment/prakriti",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"patients",
+						"assessment",
+						"prakriti"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Submit Vikriti/Agni/Clinical Quiz",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{accessToken}}"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"vikritiAnswers\": [\"A\", \"A\", \"B\", \"B\"],\n  \"agniAnswers\": [\"C\", \"C\", \"C\", \"D\"],\n  \"clinicalAnswers\": [\"A\", \"A\", \"A\", \"D\"],\n  \"prescriptionUploaded\": false,\n  \"prescriptionFileUrl\": \"\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/patients/assessment/vikriti-agni-clinical",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"patients",
+						"assessment",
+						"vikriti-agni-clinical"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Latest Assessment Results",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{accessToken}}"
+					}
+				],
+				"url": {
+					"raw": "http://localhost:8080/api/v1/patients/assessment/latest",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"patients",
+						"assessment",
+						"latest"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

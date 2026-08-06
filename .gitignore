@@ -1,0 +1,28 @@
+# Maven build outputs
+**/target/
+*.class
+*.db
+*.log
+
+# Node dependencies & NextJS build outputs
+**/node_modules/
+**/.next/
+**/out/
+
+# Environment configurations containing credentials
+.env*.local
+.env
+
+# IDE configurations
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+*.suo
+*.sln
+
+# OS metadata
+.DS_Store
+Thumbs.db

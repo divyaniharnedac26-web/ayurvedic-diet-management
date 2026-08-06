@@ -1,0 +1,307 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@theme inline {
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  /* Extended Ayurvedic palette */
+  --color-forest: var(--forest);
+  --color-sage: var(--sage);
+  --color-mint: var(--mint);
+  --color-tint: var(--tint);
+  --color-body: var(--body-text);
+  --color-label: var(--label-text);
+  --color-veg: var(--veg);
+  --color-veg-tint: var(--veg-tint);
+  --color-nonveg: var(--nonveg);
+  --color-nonveg-tint: var(--nonveg-tint);
+  --color-water: var(--water);
+
+  /* Bold ink + neutral grey scale — used sparingly for high-contrast headings,
+     dashboards on dark surfaces, and to keep the palette from reading as only
+     green-and-white. */
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-grey-50: var(--grey-50);
+  --color-grey-100: var(--grey-100);
+  --color-grey-200: var(--grey-200);
+  --color-grey-400: var(--grey-400);
+  --color-grey-600: var(--grey-600);
+  --color-amber: var(--amber);
+  --color-amber-tint: var(--amber-tint);
+  --color-clay: var(--clay);
+  --color-gold: var(--gold);
+  --color-gold-tint: var(--gold-tint);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-tint: var(--terracotta-tint);
+
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Lora', ui-serif, Georgia, serif;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+  --background: #faf6ec;
+  --foreground: #201a12;
+  --card: #ffffff;
+  --card-foreground: #201a12;
+  --popover: #ffffff;
+  --popover-foreground: #201a12;
+  --primary: #1f4b3a;
+  --primary-foreground: #faf6ec;
+  --secondary: #f3e6c8;
+  --secondary-foreground: #6b4a1e;
+  --muted: #f0ebdd;
+  --muted-foreground: #7a7156;
+  --accent: #fbead2;
+  --accent-foreground: #8a4a1f;
+  --destructive: #c1441e;
+  --border: #e7ddc4;
+  --input: #e7ddc4;
+  --ring: #d89a3e;
+
+  --forest: #1f4b3a;
+  --sage: #3f7d57;
+  --mint: #4fb787;
+  --tint: #e6f2ea;
+  --body-text: #574f3c;
+  --label-text: #8a7f64;
+  --veg: #2f9e63;
+  --veg-tint: #e6f2ea;
+  --nonveg: #c1441e;
+  --nonveg-tint: #fbe9dd;
+  --water: #3aa9bb;
+
+  --ink: #1c160e;
+  --ink-soft: #2b2313;
+  --grey-50: #f6f1e3;
+  --grey-100: #ede4cd;
+  --grey-200: #ddceab;
+  --grey-400: #a99a76;
+  --grey-600: #6c6146;
+  --amber: #c9861e;
+  --amber-tint: #fbf0d9;
+  --clay: #a6512e;
+  --gold: #d89a3e;
+  --gold-tint: #faedd2;
+  --terracotta: #b5502c;
+  --terracotta-tint: #fae3d5;
+
+  --chart-1: #1f4b3a;
+  --chart-2: #3f7d57;
+  --chart-3: #4fb787;
+  --chart-4: #d89a3e;
+  --chart-5: #b5502c;
+
+  --radius: 0.85rem;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #201a12;
+  --sidebar-primary: #1f4b3a;
+  --sidebar-primary-foreground: #faf6ec;
+  --sidebar-accent: #fbead2;
+  --sidebar-accent-foreground: #8a4a1f;
+  --sidebar-border: #e7ddc4;
+  --sidebar-ring: #d89a3e;
+
+  --gradient-hero: linear-gradient(135deg, #1f4b3a 0%, #3f7d57 55%, #d89a3e 100%);
+  --gradient-warm: linear-gradient(135deg, #d89a3e 0%, #b5502c 100%);
+  --gradient-mesh: radial-gradient(60% 60% at 15% 10%, rgba(216, 154, 62, 0.16), transparent),
+    radial-gradient(50% 50% at 90% 15%, rgba(31, 75, 58, 0.14), transparent),
+    radial-gradient(45% 45% at 50% 100%, rgba(181, 80, 44, 0.1), transparent);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+}
+
+@utility card-elevated {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  box-shadow: 0px 8px 24px -6px rgba(31, 75, 58, 0.1);
+}
+
+@utility card-interactive {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  box-shadow: 0px 8px 24px -6px rgba(31, 75, 58, 0.08);
+  transition-property: transform, box-shadow, border-color;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 280ms;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in oklch, var(--gold), transparent 40%);
+    box-shadow: 0px 20px 34px -12px rgba(181, 80, 44, 0.22);
+  }
+}
+
+@utility transition-smooth {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+@utility text-gradient-warm {
+  background-image: var(--gradient-warm);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@utility text-gradient-hero {
+  background-image: var(--gradient-hero);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@utility bg-gradient-hero {
+  background-image: var(--gradient-hero);
+}
+
+@utility bg-gradient-warm {
+  background-image: var(--gradient-warm);
+}
+
+@utility bg-mesh {
+  background-image: var(--gradient-mesh);
+}
+
+@utility glow-ring {
+  transition-property: box-shadow, transform;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 250ms;
+
+  &:hover {
+    box-shadow: 0 0 0 6px color-mix(in oklch, var(--gold), transparent 82%);
+  }
+}
+
+@utility shimmer-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.35) 40%,
+      transparent 60%
+    );
+    transform: translateX(-120%);
+    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &:hover::after {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes wave-shift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-wave {
+  animation: wave-shift 4s linear infinite;
+}
+
+.animate-wave-slow {
+  animation: wave-shift 6.5s linear infinite;
+}
+
+@keyframes float-bubble {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-70px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-bubble {
+  animation: float-bubble 3.5s ease-in-out infinite;
+}
+
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-rise {
+  animation: fade-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
