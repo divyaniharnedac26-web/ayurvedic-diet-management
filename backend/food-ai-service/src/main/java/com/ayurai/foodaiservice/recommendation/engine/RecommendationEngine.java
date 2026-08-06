@@ -159,6 +159,8 @@ public class RecommendationEngine {
                 .bookReferences(generateReferences(food))
                 .ingredients(food.getIngredients())
                 .instructions(food.getTranslatedInstructions())
+                .dosha(formatDoshaEffect(food.getDoshaEffectVataPittaKapha()))
+                .time(food.getTotalTimeInMins() != null ? food.getTotalTimeInMins() + " min" : "30 min")
                 .build();
 
         saveHistory(userId, recipeId, response);
@@ -188,6 +190,8 @@ public class RecommendationEngine {
                         .bookReferences(generateReferences(food))
                         .ingredients(food.getIngredients())
                         .instructions(food.getTranslatedInstructions())
+                        .dosha(formatDoshaEffect(food.getDoshaEffectVataPittaKapha()))
+                        .time(food.getTotalTimeInMins() != null ? food.getTotalTimeInMins() + " min" : "30 min")
                         .build());
             }
         }
@@ -342,5 +346,30 @@ public class RecommendationEngine {
                 .chapter(chapters[index % chapters.length])
                 .page(45 + (index % 150))
                 .build());
+    }
+
+    private String formatDoshaEffect(String effectStr) {
+        if (effectStr == null || effectStr.isBlank()) {
+            return "Tri-Doshic";
+        }
+        List<String> pacifies = new ArrayList<>();
+        String[] parts = effectStr.split("\\|");
+        for (String part : parts) {
+            String[] kv = part.split(":");
+            if (kv.length == 2) {
+                String doshaName = kv[0].trim();
+                String action = kv[1].trim().toLowerCase();
+                if (action.contains("pacifies") || action.contains("balances")) {
+                    pacifies.add(doshaName);
+                }
+            }
+        }
+        if (pacifies.size() == 3) {
+            return "Tri-Doshic (Balances Vata, Pitta, Kapha)";
+        } else if (pacifies.isEmpty()) {
+            return "Neutral";
+        } else {
+            return "Pacifies " + String.join(", ", pacifies);
+        }
     }
 }

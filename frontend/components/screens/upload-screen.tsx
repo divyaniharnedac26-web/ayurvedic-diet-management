@@ -144,7 +144,7 @@ export function UploadScreen({
       </div>
 
       <Button
-        onClick={() => onComplete({ vata: 38, pitta: 40, kapha: 22 })}
+        onClick={() => onComplete({ vata: 67, pitta: 23, kapha: 10 })}
         disabled={status !== 'ready'}
         className="mt-7 h-11 w-full bg-forest text-primary-foreground transition-smooth hover:bg-sage sm:w-auto sm:px-8"
       >

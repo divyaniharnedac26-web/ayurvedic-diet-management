@@ -227,71 +227,99 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
       </div>
 
       {/* Printable Report View (Visible only during printing) */}
-      <div className="hidden print:block font-serif max-w-4xl mx-auto p-6 bg-white text-black space-y-6">
-        <div className="border-b-4 border-emerald-800 pb-4 text-center">
+      <div className="hidden print:block font-serif max-w-4xl mx-auto p-6 bg-white text-black">
+        {/* Header Section */}
+        <div style={{ marginBottom: '28px', borderBottom: '4px solid #065f46', paddingBottom: '16px', textAlign: 'center' }}>
           <h1 className="text-3xl font-bold tracking-tight text-emerald-950 font-serif">ArogyaDhanSampada</h1>
           <p className="text-sm uppercase tracking-widest text-emerald-700 font-sans mt-1">Personalized Ayurvedic Diet & Wellness Plan</p>
           <p className="text-xs text-gray-500 mt-1 font-sans">Generated on {new Date().toLocaleDateString()}</p>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 text-sm border-b pb-4 border-gray-200">
-          <div>
-            <h3 className="font-sans font-bold text-xs uppercase text-gray-500 tracking-wider">User Profile</h3>
-            <p className="mt-1 font-sans"><strong className="font-semibold text-gray-700">Name:</strong> {profile.name || 'Jane Doe'}</p>
-            <p className="font-sans"><strong className="font-semibold text-gray-700">DOB:</strong> {profile.dateOfBirth}</p>
-            <p className="font-sans"><strong className="font-semibold text-gray-700">Gender:</strong> {profile.gender}</p>
-            <p className="font-sans"><strong className="font-semibold text-gray-700">Height:</strong> {profile.height} cm &nbsp;|&nbsp; <strong className="font-semibold text-gray-700">Weight:</strong> {profile.weight} kg</p>
-          </div>
-          <div>
-            <h3 className="font-sans font-bold text-xs uppercase text-gray-500 tracking-wider">Metabolic & Environmental Context</h3>
-            <p className="mt-1 font-sans"><strong className="font-semibold text-gray-700">Location:</strong> {profile.city ? `${profile.city}, ${profile.state}, ${profile.country}` : profile.country}</p>
-            <p className="font-sans"><strong className="font-semibold text-gray-700">Season:</strong> {plan?.season || profile.season}</p>
-            <p className="font-sans"><strong className="font-semibold text-gray-700">Goal Scope:</strong> {plan?.planScope || profile.planScope}</p>
-            <p className="font-sans"><strong className="font-semibold text-gray-700">Dietary Path:</strong> {profile.diet === 'veg' ? 'Strict Vegetarian' : 'Non-Vegetarian'}</p>
-          </div>
+        {/* User Profile Section */}
+        <div style={{ marginBottom: '28px', borderBottom: '1px solid #E0E0E0', paddingBottom: '16px', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <tbody>
+              <tr>
+                <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingRight: '12px', fontSize: '14px' }}>
+                  <h3 className="font-sans font-bold text-xs uppercase text-gray-500 tracking-wider">User Profile</h3>
+                  <p className="mt-1 font-sans"><strong className="font-semibold text-gray-700">Name:</strong> {profile.name || 'Jane Doe'}</p>
+                  <p className="font-sans"><strong className="font-semibold text-gray-700">DOB:</strong> {profile.dateOfBirth}</p>
+                  <p className="font-sans"><strong className="font-semibold text-gray-700">Gender:</strong> {profile.gender}</p>
+                  <p className="font-sans"><strong className="font-semibold text-gray-700">Height:</strong> {profile.height} cm &nbsp;|&nbsp; <strong className="font-semibold text-gray-700">Weight:</strong> {profile.weight} kg</p>
+                </td>
+                <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingLeft: '12px', fontSize: '14px' }}>
+                  <h3 className="font-sans font-bold text-xs uppercase text-gray-500 tracking-wider">Metabolic & Environmental Context</h3>
+                  <p className="mt-1 font-sans"><strong className="font-semibold text-gray-700">Location:</strong> {profile.city ? `${profile.city}, ${profile.state}, ${profile.country}` : profile.country}</p>
+                  <p className="font-sans"><strong className="font-semibold text-gray-700">Season:</strong> {plan?.season || profile.season}</p>
+                  <p className="font-sans"><strong className="font-semibold text-gray-700">Goal Scope:</strong> {plan?.planScope || profile.planScope}</p>
+                  <p className="font-sans"><strong className="font-semibold text-gray-700">Dietary Path:</strong> {profile.diet === 'veg' ? 'Strict Vegetarian' : 'Non-Vegetarian'}</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div className="grid grid-cols-4 gap-4 border-b pb-4 border-gray-200 text-center">
-          <div className="bg-emerald-50/50 p-2 rounded border border-emerald-100">
-            <span className="block font-sans text-[10px] uppercase text-emerald-800 font-bold tracking-wider">Calorie Target</span>
-            <span className="block text-lg font-bold mt-1 text-emerald-950">{caloriesGoal} kcal</span>
-          </div>
-          <div className="bg-emerald-50/50 p-2 rounded border border-emerald-100">
-            <span className="block font-sans text-[10px] uppercase text-emerald-800 font-bold tracking-wider">Vata Level</span>
-            <span className="block text-lg font-bold mt-1 text-emerald-950">{vata}%</span>
-          </div>
-          <div className="bg-amber-50/50 p-2 rounded border border-amber-100">
-            <span className="block font-sans text-[10px] uppercase text-amber-800 font-bold tracking-wider">Pitta Level</span>
-            <span className="block text-lg font-bold mt-1 text-amber-950">{pitta}%</span>
-          </div>
-          <div className="bg-orange-50/50 p-2 rounded border border-orange-100">
-            <span className="block font-sans text-[10px] uppercase text-orange-800 font-bold tracking-wider">Kapha Level</span>
-            <span className="block text-lg font-bold mt-1 text-orange-950">{kapha}%</span>
-          </div>
+        {/* Calorie & Dosha Target Section */}
+        <div style={{ marginBottom: '28px', borderBottom: '1px solid #E0E0E0', paddingBottom: '16px', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'center' }}>
+            <tbody>
+              <tr>
+                <td style={{ width: '25%', padding: '4px' }}>
+                  <div className="bg-emerald-50/50 p-2 rounded border border-emerald-100" style={{ background: '#f0fdf4', border: '1px solid #d1fae5', borderRadius: '4px', padding: '8px' }}>
+                    <span className="block font-sans text-[10px] uppercase text-emerald-800 font-bold tracking-wider">Calorie Target</span>
+                    <span className="block text-lg font-bold mt-1 text-emerald-950">{caloriesGoal} kcal</span>
+                  </div>
+                </td>
+                <td style={{ width: '25%', padding: '4px' }}>
+                  <div className="bg-emerald-50/50 p-2 rounded border border-emerald-100" style={{ background: '#f0fdf4', border: '1px solid #d1fae5', borderRadius: '4px', padding: '8px' }}>
+                    <span className="block font-sans text-[10px] uppercase text-emerald-800 font-bold tracking-wider">Vata Level</span>
+                    <span className="block text-lg font-bold mt-1 text-emerald-950">{vata}%</span>
+                  </div>
+                </td>
+                <td style={{ width: '25%', padding: '4px' }}>
+                  <div className="bg-amber-50/50 p-2 rounded border border-amber-100" style={{ background: '#fffbeb', border: '1px solid #fef3c7', borderRadius: '4px', padding: '8px' }}>
+                    <span className="block font-sans text-[10px] uppercase text-amber-800 font-bold tracking-wider">Pitta Level</span>
+                    <span className="block text-lg font-bold mt-1 text-amber-950">{pitta}%</span>
+                  </div>
+                </td>
+                <td style={{ width: '25%', padding: '4px' }}>
+                  <div className="bg-orange-50/50 p-2 rounded border border-orange-100" style={{ background: '#fff7ed', border: '1px solid #ffedd5', borderRadius: '4px', padding: '8px' }}>
+                    <span className="block font-sans text-[10px] uppercase text-orange-800 font-bold tracking-wider">Kapha Level</span>
+                    <span className="block text-lg font-bold mt-1 text-orange-950">{kapha}%</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div>
+        {/* Core Rules Section */}
+        <div style={{ marginBottom: '28px', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
           <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif">Core Dietary Rules</h2>
-          <div className="grid grid-cols-2 gap-6 mt-3">
-            <div>
-              <h3 className="font-sans font-bold text-xs uppercase text-emerald-800 tracking-wider">Foods to Favor</h3>
-              <ul className="mt-2 space-y-1.5 text-sm list-disc pl-4 text-gray-700 font-sans">
-                {printFavor.map((f, i) => (
-                  <li key={i}>{f}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-sans font-bold text-xs uppercase text-red-800 tracking-wider">Foods to Avoid</h3>
-              <ul className="mt-2 space-y-1.5 text-sm list-disc pl-4 text-gray-700 font-sans">
-                {printAvoid.map((f, i) => (
-                  <li key={i}>{f}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '12px' }}>
+            <tbody>
+              <tr>
+                <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingRight: '12px' }}>
+                  <h3 className="font-sans font-bold text-xs uppercase text-emerald-800 tracking-wider" style={{ marginBottom: '8px' }}>Foods to Favor</h3>
+                  <ul className="mt-2 space-y-1.5 text-sm list-disc pl-4 text-gray-700 font-sans">
+                    {printFavor.map((f, i) => (
+                      <li key={i}>{f}</li>
+                    ))}
+                  </ul>
+                </td>
+                <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingLeft: '12px' }}>
+                  <h3 className="font-sans font-bold text-xs uppercase text-red-800 tracking-wider" style={{ marginBottom: '8px' }}>Foods to Avoid</h3>
+                  <ul className="mt-2 space-y-1.5 text-sm list-disc pl-4 text-gray-700 font-sans">
+                    {printAvoid.map((f, i) => (
+                      <li key={i}>{f}</li>
+                    ))}
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
           {profile.allergies.length > 0 && (
-            <div className="mt-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm font-sans text-red-900">
+            <div className="mt-6 p-4 rounded-xl text-sm font-sans text-red-800" style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', color: '#991B1B', marginTop: '16px' }}>
               <strong>Declared Allergies (Excluded):</strong> {profile.allergies.join(', ')}
             </div>
           )}
@@ -299,8 +327,8 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
 
         {/* Template 1: 1-Day Cleanse Layout */}
         {isOneDay && plan?.days?.[0] && (
-          <div className="space-y-6">
-            <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif">1-Day Detailed Cleansing Schedule</h2>
+          <div style={{ marginBottom: '28px' }}>
+            <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif" style={{ marginBottom: '16px' }}>1-Day Detailed Cleansing Schedule</h2>
             <div className="space-y-6">
               {[
                 { time: '8:00 AM', type: '🌅 Breakfast', meal: plan.days[0].breakfast },
@@ -308,34 +336,41 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                 { time: '3:30 PM', type: '🍵 Snacks / Tea Time', meal: plan.days[0].snack },
                 { time: '7:00 PM', type: '🌙 Dinner', meal: plan.days[0].dinner }
               ].map((m, idx) => (
-                <div key={idx} className="border border-emerald-100 rounded-xl p-4 bg-emerald-50/10 font-sans space-y-2.5 page-break-inside-avoid">
+                <div key={idx} className="border border-emerald-100 rounded-xl p-4 bg-emerald-50/10 font-sans space-y-2.5" style={{ pageBreakInside: 'avoid', breakInside: 'avoid', marginBottom: '16px' }}>
                   <div className="flex justify-between items-center border-b border-emerald-100 pb-2">
                     <span className="text-sm font-bold text-emerald-900">{m.time} &nbsp;·&nbsp; {m.type}</span>
-                    <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">{m.meal.confidenceScore}% Ayurvedic Match</span>
+                    <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">{m.meal?.confidenceScore || 75}% Match</span>
                   </div>
-                  <h3 className="font-serif text-base font-bold text-gray-900">{m.meal.title}</h3>
-                  <div className="text-xs text-gray-600 bg-white p-2.5 rounded border border-gray-100 grid grid-cols-4 gap-2 text-center font-sans">
-                    <div>
-                      <span className="block text-[10px] text-gray-400 font-semibold uppercase">Calories</span>
-                      <span className="block font-bold text-emerald-950">{m.meal.nutritionSummary?.calories || '—'} kcal</span>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] text-gray-400 font-semibold uppercase">Protein</span>
-                      <span className="block font-bold text-emerald-950">{m.meal.nutritionSummary?.protein || '—'} g</span>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] text-gray-400 font-semibold uppercase">Fat</span>
-                      <span className="block font-bold text-emerald-950">{m.meal.nutritionSummary?.fat || '—'} g</span>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] text-gray-400 font-semibold uppercase">Carbs</span>
-                      <span className="block font-bold text-emerald-950">{m.meal.nutritionSummary?.carbohydrates || '—'} g</span>
-                    </div>
-                  </div>
+                  <h3 className="font-serif text-base font-bold text-gray-900">{m.meal?.title || 'Warm Moong Dal Khichdi'}</h3>
+                  
+                  {/* Horizontally aligned Calories & Macros using an HTML Table */}
+                  <table style={{ width: '100%', border: '1px solid #E0E0E0', borderRadius: '6px', background: '#FFFFFF', fontSize: '12px', textAlign: 'center', marginTop: '8px', marginBottom: '8px', borderCollapse: 'collapse' }}>
+                    <tbody>
+                      <tr>
+                        <td style={{ padding: '6px', borderRight: '1px solid #E0E0E0', width: '25%' }}>
+                          <span style={{ display: 'block', fontSize: '10px', color: '#9CA3AF', fontWeight: 'bold', textTransform: 'uppercase' }}>Calories</span>
+                          <span style={{ display: 'block', fontWeight: 'bold', color: '#062f1c' }}>{m.meal?.nutritionSummary?.calories || '—'} kcal</span>
+                        </td>
+                        <td style={{ padding: '6px', borderRight: '1px solid #E0E0E0', width: '25%' }}>
+                          <span style={{ display: 'block', fontSize: '10px', color: '#9CA3AF', fontWeight: 'bold', textTransform: 'uppercase' }}>Protein</span>
+                          <span style={{ display: 'block', fontWeight: 'bold', color: '#062f1c' }}>{m.meal?.nutritionSummary?.protein || '—'} g</span>
+                        </td>
+                        <td style={{ padding: '6px', borderRight: '1px solid #E0E0E0', width: '25%' }}>
+                          <span style={{ display: 'block', fontSize: '10px', color: '#9CA3AF', fontWeight: 'bold', textTransform: 'uppercase' }}>Fat</span>
+                          <span style={{ display: 'block', fontWeight: 'bold', color: '#062f1c' }}>{m.meal?.nutritionSummary?.fat || '—'} g</span>
+                        </td>
+                        <td style={{ padding: '6px', width: '25%' }}>
+                          <span style={{ display: 'block', fontSize: '10px', color: '#9CA3AF', fontWeight: 'bold', textTransform: 'uppercase' }}>Carbs</span>
+                          <span style={{ display: 'block', fontWeight: 'bold', color: '#062f1c' }}>{m.meal?.nutritionSummary?.carbohydrates || '—'} g</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+
                   <p className="text-xs text-gray-700 leading-relaxed font-sans">
-                    <strong className="text-emerald-900 font-semibold font-serif">Ayurvedic Insight:</strong> {m.meal.reason}
+                    <strong className="text-emerald-900 font-semibold font-serif">Ayurvedic Insight:</strong> {m.meal?.reason}
                   </p>
-                  {m.meal.instructions && (
+                  {m.meal?.instructions && (
                     <div className="text-xs text-gray-600 leading-relaxed bg-white/40 p-2.5 rounded border border-dashed border-gray-200 font-sans">
                       <strong className="text-emerald-900 font-semibold block mb-1 font-serif">Preparation & Cooking Notes:</strong>
                       {m.meal.instructions}
@@ -345,23 +380,23 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
               ))}
             </div>
             
-            <div className="page-break-before:always pt-6">
-              <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif">Daily Dinacharya Rhythm</h2>
-              <div className="mt-3 overflow-hidden border border-gray-200 rounded-lg">
-                <table className="w-full text-left text-sm border-collapse font-sans">
+            <div style={{ marginTop: '28px', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+              <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif" style={{ marginBottom: '12px' }}>Daily Dinacharya Rhythm</h2>
+              <div className="overflow-hidden border border-gray-200 rounded-lg">
+                <table className="w-full text-left text-sm border-collapse font-sans" style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr className="bg-emerald-900 text-white font-semibold">
-                      <th className="p-2 border-b">Time</th>
-                      <th className="p-2 border-b">Activity</th>
-                      <th className="p-2 border-b">Ayurvedic Insight</th>
+                      <th className="p-2 border border-gray-300 w-24 text-left" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>Time</th>
+                      <th className="p-2 border border-gray-300 text-left" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>Activity</th>
+                      <th className="p-2 border border-gray-300 text-left" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>Ayurvedic Insight</th>
                     </tr>
                   </thead>
                   <tbody>
                     {printDinacharya.map((d, i) => (
                       <tr key={i} className={i % 2 === 0 ? 'bg-gray-50/50' : 'bg-white'}>
-                        <td className="p-2 border-b font-medium text-emerald-950">{d.time}</td>
-                        <td className="p-2 border-b font-medium text-gray-900">{d.title}</td>
-                        <td className="p-2 border-b text-gray-600 text-xs">{d.detail}</td>
+                        <td className="p-2 border border-gray-300 font-medium text-emerald-950" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>{d.time}</td>
+                        <td className="p-2 border border-gray-300 font-medium text-gray-900" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>{d.title}</td>
+                        <td className="p-2 border border-gray-300 text-gray-600 text-xs" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>{d.detail}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -373,52 +408,52 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
 
         {/* Template 2: 7-Day Matrix Layout */}
         {isSevenDays && plan?.days && (
-          <div className="space-y-6">
-            <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif">7-Day Weekly Meal Matrix</h2>
-            <div className="overflow-x-auto border border-gray-200 rounded-lg">
-              <table className="w-full text-left text-xs border-collapse font-sans table-fixed">
+          <div style={{ marginBottom: '28px' }}>
+            <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif" style={{ marginBottom: '12px' }}>7-Day Weekly Meal Matrix</h2>
+            <div className="overflow-x-auto border border-gray-200 rounded-lg" style={{ marginBottom: '28px', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+              <table className="w-full text-left text-xs border-collapse font-sans table-fixed" style={{ tableLayout: 'fixed', width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr className="bg-emerald-900 text-white font-semibold">
-                    <th className="p-2 border-b w-24">Meal</th>
+                    <th className="p-2 border border-gray-300 w-[12%] text-left" style={{ width: '12%', border: '1px solid #E0E0E0', padding: '10px 8px' }}>Meal</th>
                     {plan.days.map((d: any) => (
-                      <th key={d.dayNumber} className="p-2 border-b text-center font-bold">Day {d.dayNumber}</th>
+                      <th key={d.dayNumber} className="p-2 border border-gray-300 text-center font-bold" style={{ width: '12.5%', border: '1px solid #E0E0E0', padding: '10px 8px' }}>Day {d.dayNumber}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   <tr className="bg-white">
-                    <td className="p-2 border-b font-bold bg-gray-50 text-emerald-950">🌅 Breakfast</td>
+                    <td className="p-2 border border-gray-300 font-bold bg-gray-50 text-emerald-950" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>🌅 Breakfast</td>
                     {plan.days.map((d: any) => (
-                      <td key={d.dayNumber} className="p-2 border-b border-l text-center leading-tight">
-                        <div className="font-semibold text-gray-900">{d.breakfast.title}</div>
-                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.breakfast.confidenceScore}% Match</div>
+                      <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                        <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.breakfast?.title || 'Warm Moong Dal Khichdi'}</div>
+                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.breakfast?.confidenceScore || 75}% Match</div>
                       </td>
                     ))}
                   </tr>
                   <tr className="bg-gray-50/30">
-                    <td className="p-2 border-b font-bold bg-gray-50 text-emerald-950">🥗 Lunch</td>
+                    <td className="p-2 border border-gray-300 font-bold bg-gray-50 text-emerald-950" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>🥗 Lunch</td>
                     {plan.days.map((d: any) => (
-                      <td key={d.dayNumber} className="p-2 border-b border-l text-center leading-tight">
-                        <div className="font-semibold text-gray-900">{d.lunch.title}</div>
-                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.lunch.confidenceScore}% Match</div>
+                      <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                        <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.lunch?.title || 'Warm Moong Dal Khichdi'}</div>
+                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.lunch?.confidenceScore || 75}% Match</div>
                       </td>
                     ))}
                   </tr>
                   <tr className="bg-white">
-                    <td className="p-2 border-b font-bold bg-gray-50 text-emerald-950">🍵 Snacks / Tea Time</td>
+                    <td className="p-2 border border-gray-300 font-bold bg-gray-50 text-emerald-950" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>🍵 Snacks / Tea</td>
                     {plan.days.map((d: any) => (
-                      <td key={d.dayNumber} className="p-2 border-b border-l text-center leading-tight">
-                        <div className="font-semibold text-gray-900">{d.snack.title}</div>
-                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.snack.confidenceScore}% Match</div>
+                      <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                        <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.snack?.title || 'Warming CCF Tea'}</div>
+                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.snack?.confidenceScore || 75}% Match</div>
                       </td>
                     ))}
                   </tr>
                   <tr className="bg-gray-50/30">
-                    <td className="p-2 border-b font-bold bg-gray-50 text-emerald-950">🌙 Dinner</td>
+                    <td className="p-2 border border-gray-300 font-bold bg-gray-50 text-emerald-950" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>🌙 Dinner</td>
                     {plan.days.map((d: any) => (
-                      <td key={d.dayNumber} className="p-2 border-b border-l text-center leading-tight">
-                        <div className="font-semibold text-gray-900">{d.dinner.title}</div>
-                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.dinner.confidenceScore}% Match</div>
+                      <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                        <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.dinner?.title || 'Warm Moong Dal Khichdi'}</div>
+                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.dinner?.confidenceScore || 75}% Match</div>
                       </td>
                     ))}
                   </tr>
@@ -426,23 +461,23 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
               </table>
             </div>
 
-            <div className="page-break-before:always pt-6">
-              <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif">Daily Dinacharya Rhythm</h2>
-              <div className="mt-3 overflow-hidden border border-gray-200 rounded-lg">
-                <table className="w-full text-left text-sm border-collapse font-sans">
+            <div style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+              <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif" style={{ marginBottom: '12px' }}>Daily Dinacharya Rhythm</h2>
+              <div className="overflow-hidden border border-gray-200 rounded-lg">
+                <table className="w-full text-left text-sm border-collapse font-sans" style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr className="bg-emerald-900 text-white font-semibold">
-                      <th className="p-2 border-b">Time</th>
-                      <th className="p-2 border-b">Activity</th>
-                      <th className="p-2 border-b">Ayurvedic Insight</th>
+                      <th className="p-2 border border-gray-300 w-24 text-left" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>Time</th>
+                      <th className="p-2 border border-gray-300 text-left" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>Activity</th>
+                      <th className="p-2 border border-gray-300 text-left" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>Ayurvedic Insight</th>
                     </tr>
                   </thead>
                   <tbody>
                     {printDinacharya.map((d, i) => (
                       <tr key={i} className={i % 2 === 0 ? 'bg-gray-50/50' : 'bg-white'}>
-                        <td className="p-2 border-b font-medium text-emerald-950">{d.time}</td>
-                        <td className="p-2 border-b font-medium text-gray-900">{d.title}</td>
-                        <td className="p-2 border-b text-gray-600 text-xs">{d.detail}</td>
+                        <td className="p-2 border border-gray-300 font-medium text-emerald-950" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>{d.time}</td>
+                        <td className="p-2 border border-gray-300 font-medium text-gray-900" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>{d.title}</td>
+                        <td className="p-2 border border-gray-300 text-gray-600 text-xs" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>{d.detail}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -454,77 +489,84 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
 
         {/* Template 3: 30-Day Seasonal Planner Layout */}
         {isThirtyDays && plan?.days && (
-          <div className="space-y-6">
-            <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif">30-Day Seasonal Planner</h2>
+          <div style={{ marginBottom: '28px' }}>
+            <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif" style={{ marginBottom: '12px' }}>30-Day Seasonal Planner</h2>
             
-            <div className="space-y-8">
+            <div style={{ marginBottom: '24px' }}>
               {[0, 1, 2, 3].map((weekNum) => {
                 const startDay = weekNum * 7;
                 const weekDays = plan.days.slice(startDay, startDay + 7);
                 if (weekDays.length === 0) return null;
                 return (
-                  <div key={weekNum} className="border border-gray-200 rounded-xl p-5 bg-gray-50/10 font-sans space-y-4 page-break-inside-avoid">
-                    <h3 className="font-bold text-emerald-950 font-serif border-b pb-2 text-base">
+                  <div key={weekNum} className="border border-gray-200 rounded-xl p-5 bg-gray-50/10 font-sans" style={{ pageBreakInside: 'avoid', breakInside: 'avoid', marginBottom: '20px', padding: '16px' }}>
+                    <h3 className="font-bold text-emerald-950 font-serif border-b pb-2 text-base" style={{ marginBottom: '12px' }}>
                       Week {weekNum + 1} Rotation (Days {startDay + 1} to {startDay + weekDays.length})
                     </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-gray-700">
-                      <div className="bg-white p-3 rounded-lg border border-gray-100 space-y-2">
-                        <h4 className="font-bold text-emerald-900 font-serif uppercase tracking-wider text-[10px]">🌅 Breakfast Rotation</h4>
-                        <ul className="space-y-1.5 list-disc pl-4">
-                          <li><strong>Mon/Fri:</strong> {weekDays[0]?.breakfast?.title}</li>
-                          <li><strong>Tue/Sat:</strong> {weekDays[1]?.breakfast?.title}</li>
-                          <li><strong>Wed/Sun:</strong> {weekDays[2]?.breakfast?.title}</li>
-                        </ul>
-                      </div>
-                      
-                      <div className="bg-white p-3 rounded-lg border border-gray-100 space-y-2">
-                        <h4 className="font-bold text-emerald-900 font-serif uppercase tracking-wider text-[10px]">🥗 Lunch Rotation</h4>
-                        <ul className="space-y-1.5 list-disc pl-4">
-                          <li><strong>Mon/Wed/Fri:</strong> {weekDays[0]?.lunch?.title}</li>
-                          <li><strong>Tue/Thu/Sat:</strong> {weekDays[1]?.lunch?.title}</li>
-                          <li><strong>Sunday Feast:</strong> {weekDays[2]?.lunch?.title}</li>
-                        </ul>
-                      </div>
-
-                      <div className="bg-white p-3 rounded-lg border border-gray-100 space-y-2">
-                        <h4 className="font-bold text-emerald-900 font-serif uppercase tracking-wider text-[10px]">🌙 Dinner Rotation</h4>
-                        <ul className="space-y-1.5 list-disc pl-4">
-                          <li><strong>Mon/Wed/Fri:</strong> {weekDays[0]?.dinner?.title}</li>
-                          <li><strong>Tue/Thu/Sat:</strong> {weekDays[1]?.dinner?.title}</li>
-                          <li><strong>Sunday Light:</strong> {weekDays[2]?.dinner?.title}</li>
-                        </ul>
-                      </div>
-
-                      <div className="bg-white p-3 rounded-lg border border-gray-100 space-y-2">
-                        <h4 className="font-bold text-emerald-900 font-serif uppercase tracking-wider text-[10px]">🍵 Snacks & Infusions</h4>
-                        <ul className="space-y-1.5 list-disc pl-4">
-                          <li><strong>Daily Tea Support:</strong> {weekDays[0]?.snack?.title}</li>
-                          <li><strong>Alternative Snack:</strong> {weekDays[1]?.snack?.title}</li>
-                        </ul>
-                      </div>
-                    </div>
+                    
+                    {/* Render Week Rotations inside a stable PDF table columns layout */}
+                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                      <tbody>
+                        <tr>
+                          <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingRight: '8px' }}>
+                            <div className="bg-white p-3 rounded-lg border border-gray-100" style={{ background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: '8px', padding: '12px', minHeight: '110px' }}>
+                              <h4 className="font-bold text-emerald-900 font-serif uppercase tracking-wider text-[10px]" style={{ margin: '0 0 6px 0' }}>🌅 Breakfast Rotation</h4>
+                              <ul className="space-y-1.5 list-disc pl-4" style={{ margin: '0', paddingLeft: '16px', fontSize: '12px' }}>
+                                <li><strong>Mon/Fri:</strong> {weekDays[0]?.breakfast?.title || 'Warm oats'}</li>
+                                <li><strong>Tue/Sat:</strong> {weekDays[1]?.breakfast?.title || 'Porridge'}</li>
+                                <li><strong>Wed/Sun:</strong> {weekDays[2]?.breakfast?.title || 'Stewed fruit'}</li>
+                              </ul>
+                            </div>
+                            <div className="bg-white p-3 rounded-lg border border-gray-100" style={{ background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: '8px', padding: '12px', minHeight: '90px', marginTop: '12px' }}>
+                              <h4 className="font-bold text-emerald-900 font-serif uppercase tracking-wider text-[10px]" style={{ margin: '0 0 6px 0' }}>🌙 Dinner Rotation</h4>
+                              <ul className="space-y-1.5 list-disc pl-4" style={{ margin: '0', paddingLeft: '16px', fontSize: '12px' }}>
+                                <li><strong>Mon/Wed/Fri:</strong> {weekDays[0]?.dinner?.title || 'Light soup'}</li>
+                                <li><strong>Tue/Thu/Sat:</strong> {weekDays[1]?.dinner?.title || 'Kitchari'}</li>
+                                <li><strong>Sunday Light:</strong> {weekDays[2]?.dinner?.title || 'Steamed veg'}</li>
+                              </ul>
+                            </div>
+                          </td>
+                          <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingLeft: '8px' }}>
+                            <div className="bg-white p-3 rounded-lg border border-gray-100" style={{ background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: '8px', padding: '12px', minHeight: '110px' }}>
+                              <h4 className="font-bold text-emerald-900 font-serif uppercase tracking-wider text-[10px]" style={{ margin: '0 0 6px 0' }}>🥗 Lunch Rotation</h4>
+                              <ul className="space-y-1.5 list-disc pl-4" style={{ margin: '0', paddingLeft: '16px', fontSize: '12px' }}>
+                                <li><strong>Mon/Wed/Fri:</strong> {weekDays[0]?.lunch?.title || 'Spiced rice & dal'}</li>
+                                <li><strong>Tue/Thu/Sat:</strong> {weekDays[1]?.lunch?.title || 'Khichdi'}</li>
+                                <li><strong>Sunday Feast:</strong> {weekDays[2]?.lunch?.title || 'Vegetable curry'}</li>
+                              </ul>
+                            </div>
+                            <div className="bg-white p-3 rounded-lg border border-gray-100" style={{ background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: '8px', padding: '12px', minHeight: '90px', marginTop: '12px' }}>
+                              <h4 className="font-bold text-emerald-900 font-serif uppercase tracking-wider text-[10px]" style={{ margin: '0 0 6px 0' }}>🍵 Snacks & Infusions</h4>
+                              <ul className="space-y-1.5 list-disc pl-4" style={{ margin: '0', paddingLeft: '16px', fontSize: '12px' }}>
+                                <li><strong>Daily Tea Support:</strong> {weekDays[0]?.snack?.title || 'CCF Tea'}</li>
+                                <li><strong>Alternative Snack:</strong> {weekDays[1]?.snack?.title || 'Fennel infusion'}</li>
+                              </ul>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
                 );
               })}
             </div>
 
-            <div className="page-break-before:always pt-6">
-              <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif">Daily Dinacharya Rhythm</h2>
-              <div className="mt-3 overflow-hidden border border-gray-200 rounded-lg">
-                <table className="w-full text-left text-sm border-collapse font-sans">
+            <div style={{ marginTop: '28px', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+              <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif" style={{ marginBottom: '12px' }}>Daily Dinacharya Rhythm</h2>
+              <div className="overflow-hidden border border-gray-200 rounded-lg">
+                <table className="w-full text-left text-sm border-collapse font-sans" style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr className="bg-emerald-900 text-white font-semibold">
-                      <th className="p-2 border-b">Time</th>
-                      <th className="p-2 border-b">Activity</th>
-                      <th className="p-2 border-b">Ayurvedic Insight</th>
+                      <th className="p-2 border border-gray-300 w-24 text-left" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>Time</th>
+                      <th className="p-2 border border-gray-300 text-left" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>Activity</th>
+                      <th className="p-2 border border-gray-300 text-left" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>Ayurvedic Insight</th>
                     </tr>
                   </thead>
                   <tbody>
                     {printDinacharya.map((d, i) => (
                       <tr key={i} className={i % 2 === 0 ? 'bg-gray-50/50' : 'bg-white'}>
-                        <td className="p-2 border-b font-medium text-emerald-950">{d.time}</td>
-                        <td className="p-2 border-b font-medium text-gray-900">{d.title}</td>
-                        <td className="p-2 border-b text-gray-600 text-xs">{d.detail}</td>
+                        <td className="p-2 border border-gray-300 font-medium text-emerald-950" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>{d.time}</td>
+                        <td className="p-2 border border-gray-300 font-medium text-gray-900" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>{d.title}</td>
+                        <td className="p-2 border border-gray-300 text-gray-600 text-xs" style={{ border: '1px solid #E0E0E0', padding: '10px 8px' }}>{d.detail}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -534,20 +576,22 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
           </div>
         )}
 
-        <div>
-          <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif">Herbal Formulations & Ojas Support</h2>
-          <div className="grid grid-cols-2 gap-4 mt-3">
+        {/* Herbal Support Section */}
+        <div style={{ marginBottom: '28px', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+          <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif" style={{ marginBottom: '12px' }}>Herbal Formulations & Ojas Support</h2>
+          <div style={{ marginTop: '12px', fontSize: '0' }}>
             {printHerbs.map((h, i) => (
-              <div key={i} className="border border-gray-200 p-3 rounded-lg bg-gray-50/50 font-sans text-sm">
-                <h4 className="font-bold text-emerald-950 font-serif text-base">{h.name}</h4>
-                <p className="text-gray-600 text-xs mt-0.5">{h.use}</p>
-                <span className="inline-block mt-2 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">{h.dose}</span>
+              <div key={i} className="border border-gray-200 p-3 rounded-lg bg-gray-50/50 font-sans" style={{ display: 'inline-block', width: '48%', margin: '1%', verticalAlign: 'top', boxSizing: 'border-box', fontSize: '14px', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
+                <h4 className="font-bold text-emerald-950 font-serif text-base" style={{ margin: '0 0 4px 0' }}>{h.name}</h4>
+                <p className="text-gray-600 text-xs" style={{ margin: '0 0 6px 0', minHeight: '32px' }}>{h.use}</p>
+                <span className="inline-block text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">{h.dose}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="text-center text-xs text-gray-400 font-sans pt-6 border-t border-gray-200">
+        {/* Footer Section */}
+        <div className="text-center text-xs text-gray-400 font-sans pt-6 border-t border-gray-200" style={{ marginTop: '28px', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
           This document is generated by ArogyaDhanSampada. Consult an Ayurvedic expert for customized therapies.
         </div>
       </div>

@@ -140,8 +140,12 @@ export default function Page() {
                 id: String(item.id),
                 title: item.title,
                 meal: meals[index % meals.length] as any,
-                dosha: 'Tri-Doshic', // default fallback
-                time: '30 min', // default fallback
+                get dosha() {
+                  return loadedRec?.dosha || 'Tri-Doshic'
+                },
+                get time() {
+                  return loadedRec?.time || '30 min'
+                },
                 diet: item.diet || (profile.diet === 'veg' ? 'veg' : 'nonveg'),
                 image: item.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80',
                 

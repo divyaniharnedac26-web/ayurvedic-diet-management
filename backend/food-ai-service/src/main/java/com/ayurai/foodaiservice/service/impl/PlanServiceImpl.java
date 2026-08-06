@@ -87,19 +87,29 @@ public class PlanServiceImpl implements PlanService {
         AssessmentResultDTO assessments = profile.getAssessmentResult();
         if (assessments != null) {
             if (assessments.getVikriti() != null) {
-                vata = assessments.getVikriti().getVata();
-                pitta = assessments.getVikriti().getPitta();
-                kapha = assessments.getVikriti().getKapha();
+                vata = assessments.getVikriti().getVata() != null ? assessments.getVikriti().getVata() : 0;
+                pitta = assessments.getVikriti().getPitta() != null ? assessments.getVikriti().getPitta() : 0;
+                kapha = assessments.getVikriti().getKapha() != null ? assessments.getVikriti().getKapha() : 0;
             } else if (assessments.getPrakriti() != null) {
-                vata = assessments.getPrakriti().getVata();
-                pitta = assessments.getPrakriti().getPitta();
-                kapha = assessments.getPrakriti().getKapha();
+                vata = assessments.getPrakriti().getVata() != null ? assessments.getPrakriti().getVata() : 0;
+                pitta = assessments.getPrakriti().getPitta() != null ? assessments.getPrakriti().getPitta() : 0;
+                kapha = assessments.getPrakriti().getKapha() != null ? assessments.getPrakriti().getKapha() : 0;
+            } else {
+                if (assessments.getVataScore() != null) vata = assessments.getVataScore();
+                if (assessments.getPittaScore() != null) pitta = assessments.getPittaScore();
+                if (assessments.getKaphaScore() != null) kapha = assessments.getKaphaScore();
             }
         }
         
-        if (pitta >= vata && pitta >= kapha) {
+        // Find dominant dosha using max algorithm with Vata tie-breaker priority
+        int maxScore = vata;
+        dominantDosha = "Vata";
+        if (pitta > maxScore) {
+            maxScore = pitta;
             dominantDosha = "Pitta";
-        } else if (kapha >= vata && kapha >= pitta) {
+        }
+        if (kapha > maxScore) {
+            maxScore = kapha;
             dominantDosha = "Kapha";
         }
         
@@ -139,14 +149,60 @@ public class PlanServiceImpl implements PlanService {
         List<String> dinacharya = getDinacharyaTemplate(dominantDosha);
         List<String> herbs = getHerbsTemplate(dominantDosha);
 
-        // 6. Build Daily Schedules
+        // 6. Categorize foods into Breakfast, Lunch, Dinner, Snack to synchronize with Dinacharya
+        List<RecommendationResponse> breakfastList = new ArrayList<>();
+        List<RecommendationResponse> lunchList = new ArrayList<>();
+        List<RecommendationResponse> dinnerList = new ArrayList<>();
+        List<RecommendationResponse> snackList = new ArrayList<>();
+
+        for (RecommendationResponse r : evaluated) {
+            String title = r.getTitle().toLowerCase();
+            String ingredients = r.getIngredients() != null ? r.getIngredients().toLowerCase() : "";
+            
+            // Check for Snack/Tea/Beverage/Soup
+            if (title.contains("tea") || title.contains("elixir") || title.contains("infusion") || 
+                title.contains("soup") || title.contains("broth") || title.contains("juice") || 
+                title.contains("beverage") || title.contains("kadha") || title.contains("chai") || 
+                title.contains("lassi") || title.contains("shake") || title.contains("chutney")) {
+                snackList.add(r);
+            }
+            // Check for Breakfast
+            else if (title.contains("porridge") || title.contains("oats") || title.contains("fruit") || 
+                     title.contains("toast") || title.contains("pancake") || title.contains("idli") || 
+                     title.contains("dosa") || title.contains("upma") || title.contains("poha") || 
+                     title.contains("khichdi") || title.contains("dhokla") || title.contains("paratha") ||
+                     ingredients.contains("apple") || ingredients.contains("banana") || ingredients.contains("oatmeal")) {
+                breakfastList.add(r);
+            }
+            // Check for Lunch (substantial main dishes)
+            else if (title.contains("rice") || title.contains("biryani") || title.contains("pulav") || 
+                     title.contains("curry") || title.contains("paneer") || title.contains("dal") || 
+                     title.contains("subzi") || title.contains("roti") || title.contains("gravy") ||
+                     title.contains("masala") || title.contains("kootu") || title.contains("sambar")) {
+                lunchList.add(r);
+            }
+            // Remaining/Dinner
+            else {
+                dinnerList.add(r);
+            }
+        }
+
+        // Apply fallback if lists are empty
+        if (breakfastList.isEmpty()) breakfastList = new ArrayList<>(evaluated);
+        if (lunchList.isEmpty()) lunchList = new ArrayList<>(evaluated);
+        if (dinnerList.isEmpty()) {
+            dinnerList = lunchList.isEmpty() ? new ArrayList<>(evaluated) : new ArrayList<>(lunchList);
+        }
+        if (snackList.isEmpty()) snackList = new ArrayList<>(evaluated);
+
+        // 7. Build Daily Schedules
         List<PlanResponse.DayPlanDTO> dayPlans = new ArrayList<>();
         for (int i = 1; i <= duration; i++) {
-            // Distribute meals round-robin style to prevent consecutive duplicates
-            RecommendationResponse b = evaluated.get((i * 4 + 0) % evaluated.size());
-            RecommendationResponse l = evaluated.get((i * 4 + 1) % evaluated.size());
-            RecommendationResponse d = evaluated.get((i * 4 + 2) % evaluated.size());
-            RecommendationResponse s = evaluated.get((i * 4 + 3) % evaluated.size());
+            // Retrieve diverse meals by using offsets
+            RecommendationResponse b = breakfastList.get((i * 3 + 1) % breakfastList.size());
+            RecommendationResponse l = lunchList.get((i * 3 + 2) % lunchList.size());
+            RecommendationResponse d = dinnerList.get((i * 3 + 3) % dinnerList.size());
+            RecommendationResponse s = snackList.get((i * 3 + 4) % snackList.size());
 
             dayPlans.add(PlanResponse.DayPlanDTO.builder()
                     .dayNumber(i)

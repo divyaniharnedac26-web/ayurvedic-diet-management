@@ -21,6 +21,9 @@ public class RecommendationResponse {
     private List<BookReferenceDTO> bookReferences;
     private String ingredients;
     private String instructions;
+    private String dosha;
+    private String time;
+
 
     @Data
     @Builder

@@ -97,7 +97,7 @@ export function LandingScreen({ onStart }: { onStart: () => void }) {
                 {pillars.map((p) => (
                   <article
                     key={p.title}
-                    className="card-elevated group p-5 transition-smooth hover:-translate-y-1.5 hover:border-[color:var(--gold)]/60 hover:shadow-[0_16px_28px_-10px_rgba(181,80,44,0.25)]"
+                    className="card-elevated group p-5 transition-smooth hover:-translate-y-1.5 hover:border-[color:var(--gold)]/60 hover:shadow-[0_16px_28px_-10px_rgba(31,75,58,0.25)]"
                   >
                     <span className="inline-flex size-9 items-center justify-center rounded-lg bg-accent text-forest transition-smooth group-hover:bg-gradient-warm group-hover:text-primary-foreground">
                       <p.icon className="size-4" />
@@ -176,7 +176,7 @@ export function LandingScreen({ onStart }: { onStart: () => void }) {
             <Button
               size="lg"
               onClick={onStart}
-              className="shimmer-btn group relative h-12 bg-gradient-warm px-7 text-base text-[color:var(--grey-50)] transition-smooth hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-6px_rgba(216,154,62,0.5)]"
+              className="shimmer-btn group relative h-12 bg-gradient-warm px-7 text-base text-[color:var(--grey-50)] transition-smooth hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-6px_rgba(63,157,108,0.5)]"
             >
               <Activity className="mr-1 size-4" />
               Begin Health Profiling

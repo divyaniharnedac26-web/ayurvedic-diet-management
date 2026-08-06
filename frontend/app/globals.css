@@ -80,74 +80,74 @@
 
 :root {
   color-scheme: light;
-  --background: #faf6ec;
-  --foreground: #201a12;
+  --background: #ffffff;
+  --foreground: #16261e;
   --card: #ffffff;
-  --card-foreground: #201a12;
+  --card-foreground: #16261e;
   --popover: #ffffff;
-  --popover-foreground: #201a12;
+  --popover-foreground: #16261e;
   --primary: #1f4b3a;
-  --primary-foreground: #faf6ec;
-  --secondary: #f3e6c8;
-  --secondary-foreground: #6b4a1e;
-  --muted: #f0ebdd;
-  --muted-foreground: #7a7156;
-  --accent: #fbead2;
-  --accent-foreground: #8a4a1f;
-  --destructive: #c1441e;
-  --border: #e7ddc4;
-  --input: #e7ddc4;
-  --ring: #d89a3e;
+  --primary-foreground: #f5faf6;
+  --secondary: #e6f2ea;
+  --secondary-foreground: #1f4b3a;
+  --muted: #f1f7f3;
+  --muted-foreground: #5f7268;
+  --accent: #dcefe2;
+  --accent-foreground: #1f4b3a;
+  --destructive: #c1442e;
+  --border: #dbe8de;
+  --input: #dbe8de;
+  --ring: #3f9d6c;
 
   --forest: #1f4b3a;
   --sage: #3f7d57;
   --mint: #4fb787;
   --tint: #e6f2ea;
-  --body-text: #574f3c;
-  --label-text: #8a7f64;
+  --body-text: #43524a;
+  --label-text: #74857b;
   --veg: #2f9e63;
   --veg-tint: #e6f2ea;
-  --nonveg: #c1441e;
-  --nonveg-tint: #fbe9dd;
-  --water: #3aa9bb;
+  --nonveg: #b3473f;
+  --nonveg-tint: #f6e8e6;
+  --water: #2a93a6;
 
-  --ink: #1c160e;
-  --ink-soft: #2b2313;
-  --grey-50: #f6f1e3;
-  --grey-100: #ede4cd;
-  --grey-200: #ddceab;
-  --grey-400: #a99a76;
-  --grey-600: #6c6146;
-  --amber: #c9861e;
-  --amber-tint: #fbf0d9;
-  --clay: #a6512e;
-  --gold: #d89a3e;
-  --gold-tint: #faedd2;
-  --terracotta: #b5502c;
-  --terracotta-tint: #fae3d5;
+  --ink: #14201a;
+  --ink-soft: #22332a;
+  --grey-50: #f5f9f6;
+  --grey-100: #e8f1eb;
+  --grey-200: #d1e3d7;
+  --grey-400: #9bb3a3;
+  --grey-600: #5a7266;
+  --amber: #2f8f5b;
+  --amber-tint: #eaf6ee;
+  --clay: #1f6b46;
+  --gold: #3f9d6c;
+  --gold-tint: #e3f3e9;
+  --terracotta: #276b45;
+  --terracotta-tint: #e6f2ea;
 
   --chart-1: #1f4b3a;
-  --chart-2: #3f7d57;
+  --chart-2: #2f8f5b;
   --chart-3: #4fb787;
-  --chart-4: #d89a3e;
-  --chart-5: #b5502c;
+  --chart-4: #8fd4ae;
+  --chart-5: #2a93a6;
 
   --radius: 0.85rem;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #201a12;
+  --sidebar-foreground: #16261e;
   --sidebar-primary: #1f4b3a;
-  --sidebar-primary-foreground: #faf6ec;
-  --sidebar-accent: #fbead2;
-  --sidebar-accent-foreground: #8a4a1f;
-  --sidebar-border: #e7ddc4;
-  --sidebar-ring: #d89a3e;
+  --sidebar-primary-foreground: #f5faf6;
+  --sidebar-accent: #dcefe2;
+  --sidebar-accent-foreground: #1f4b3a;
+  --sidebar-border: #dbe8de;
+  --sidebar-ring: #3f9d6c;
 
-  --gradient-hero: linear-gradient(135deg, #1f4b3a 0%, #3f7d57 55%, #d89a3e 100%);
-  --gradient-warm: linear-gradient(135deg, #d89a3e 0%, #b5502c 100%);
-  --gradient-mesh: radial-gradient(60% 60% at 15% 10%, rgba(216, 154, 62, 0.16), transparent),
+  --gradient-hero: linear-gradient(135deg, #14311f 0%, #1f4b3a 50%, #3f9d6c 100%);
+  --gradient-warm: linear-gradient(135deg, #3f9d6c 0%, #1f4b3a 100%);
+  --gradient-mesh: radial-gradient(60% 60% at 15% 10%, rgba(63, 157, 108, 0.16), transparent),
     radial-gradient(50% 50% at 90% 15%, rgba(31, 75, 58, 0.14), transparent),
-    radial-gradient(45% 45% at 50% 100%, rgba(181, 80, 44, 0.1), transparent);
+    radial-gradient(45% 45% at 50% 100%, rgba(47, 143, 91, 0.1), transparent);
 }
 
 @layer base {
@@ -186,7 +186,7 @@
   &:hover {
     transform: translateY(-4px);
     border-color: color-mix(in oklch, var(--gold), transparent 40%);
-    box-shadow: 0px 20px 34px -12px rgba(181, 80, 44, 0.22);
+    box-shadow: 0px 20px 34px -12px rgba(31, 75, 58, 0.22);
   }
 }
 
@@ -304,47 +304,4 @@
 
 .animate-fade-rise {
   animation: fade-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@media print {
-  /* Hide screen-only layouts */
-  aside,
-  nav,
-  button,
-  .print\:hidden {
-    display: none !important;
-  }
-  
-  /* Reset display, heights, and positions to prevent truncation and clip */
-  html, body, #__next, [data-reactroot], main, .min-h-screen, .flex, .grid {
-    display: block !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-    overflow-y: visible !important;
-    position: static !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    box-shadow: none !important;
-  }
-  
-  /* Avoid page breaks inside table rows and cards */
-  tr, td, th, .page-break-inside-avoid {
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-  
-  body {
-    padding: 15mm 15mm 15mm 15mm !important;
-  }
-}
-
-@page {
-  size: auto;
-  margin: 0mm; /* removes browser header/footer templates (date, title, URL) */
 }
