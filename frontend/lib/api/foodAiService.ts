@@ -1,8 +1,10 @@
 import client from './client'
 
 export const FoodAiService = {
-  async getMenu(dietary?: string) {
-    const url = dietary ? `/food-ai/menu?dietary=${dietary}` : '/food-ai/menu'
+  async getMenu(dietary?: string, mealType?: string, page = 0, size = 40) {
+    let url = `/food-ai/menu?page=${page}&size=${size}`
+    if (dietary) url += `&diet=${dietary}`
+    if (mealType && mealType !== 'All') url += `&mealType=${encodeURIComponent(mealType)}`
     const response = await client.get(url)
     return response.data || []
   },

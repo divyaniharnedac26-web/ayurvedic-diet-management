@@ -7,7 +7,7 @@ This report details the implementation of the **Food AI Service** (port `8083`),
 ## 1. Requirement Analysis
 The Food AI Service acts as the intelligence layer of **AyurDhansampada**. It satisfies the following requirements:
 - **No RAG or LLMs**: Uses an explainable combination of a Rule-Based Expert System and a Knowledge Graph traversal.
-- **CSV Ingestion**: Bulk parses the 50,000+ recipe database from `recipe_updated_ayurveda_enriched.csv` on startup.
+- **CSV Ingestion**: Bulk parses the recipe database from `recipe_updated_free_ENRICHED.csv` on startup.
 - **Knowledge Graph**: Models nodes (Foods, Doshas, Seasons, Health Goals) and directed edges representing relationships (e.g. `PACIFIES`, `AGGRAVATES`, `RECOMMENDED_IN`, `PROMOTES`).
 - **Rule-Based Expert System**: Applies hard filters:
   - Vegetarian filter (checks preference).
@@ -73,7 +73,7 @@ backend/
 ---
 
 ## 10. Service (Ingestion & Recommendations)
-- **Knowledge Loader**: Automatically reads and batch inserts the first 500 records from the `recipe_updated_ayurveda_enriched.csv` dataset, building the Knowledge Graph nodes and edges.
+- **Knowledge Loader**: Automatically reads and batch inserts the records from the `recipe_updated_free_ENRICHED.csv` dataset, building the Knowledge Graph nodes and edges.
 - **Rule Evaluator**: Executes hard filters. Excludes non-veg items, strict allergen strings, glycemic/starch items for diabetics, and incompatible combinations.
 - **Recommendation Engine**: Traverses graph edges, computes compatibility scores, maps substitutions (e.g. replacing chillies with fennel for Pitta heat), and returns scriptures/benefits.
 

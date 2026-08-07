@@ -23,7 +23,7 @@ public class RecommendationResponse {
     private String instructions;
     private String dosha;
     private String time;
-
+    private String mealType;
 
     @Data
     @Builder

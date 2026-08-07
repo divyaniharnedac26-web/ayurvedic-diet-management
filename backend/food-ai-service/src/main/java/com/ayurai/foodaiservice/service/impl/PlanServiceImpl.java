@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -117,12 +118,13 @@ public class PlanServiceImpl implements PlanService {
         String season = profile.getSeason() != null ? profile.getSeason() : "Vasanta (Spring)";
 
         // 4. Fetch & Filter Compatible Recipes from Database
+        RecommendationEngine.KnowledgeGraphCache cache = recommendationEngine.buildCache();
         List<Food> allFoods = foodRepository.findAll();
         List<RecommendationResponse> evaluated = new ArrayList<>();
         
         for (Food f : allFoods) {
             try {
-                RecommendationResponse res = recommendationEngine.evaluateRecipe(userId, f.getId());
+                RecommendationResponse res = recommendationEngine.evaluateRecipeNoTx(userId, f, profile, false, cache);
                 if (!"Incompatible".equalsIgnoreCase(res.getRecommendationStatus())) {
                     evaluated.add(res);
                 }
@@ -133,16 +135,23 @@ public class PlanServiceImpl implements PlanService {
 
         // Sort by suitability score descending
         evaluated.sort((a, b) -> b.getConfidenceScore() - a.getConfidenceScore());
-        
-        if (evaluated.isEmpty()) {
-            // Fallback default recipe if database is unpopulated or all are filtered
-            evaluated.add(RecommendationResponse.builder()
-                    .id(1L)
-                    .title("Warm Moong Dal Khichdi")
-                    .recommendationStatus("Compatible")
-                    .confidenceScore(75)
-                    .reason("Cleansing fallback baseline.")
-                    .build());
+
+        List<RecommendationResponse> breakfastFoods = new ArrayList<>();
+        List<RecommendationResponse> lunchFoods = new ArrayList<>();
+        List<RecommendationResponse> dinnerFoods = new ArrayList<>();
+        List<RecommendationResponse> snackFoods = new ArrayList<>();
+
+        for (RecommendationResponse res : evaluated) {
+            String mt = res.getMealType() != null ? res.getMealType().toLowerCase().trim() : "";
+            if (mt.contains("breakfast")) {
+                breakfastFoods.add(res);
+            } else if (mt.contains("lunch")) {
+                lunchFoods.add(res);
+            } else if (mt.contains("dinner")) {
+                dinnerFoods.add(res);
+            } else {
+                snackFoods.add(res);
+            }
         }
 
         // 5. Build Personalization Templates (Dinacharya & Herbs)
@@ -198,11 +207,10 @@ public class PlanServiceImpl implements PlanService {
         // 7. Build Daily Schedules
         List<PlanResponse.DayPlanDTO> dayPlans = new ArrayList<>();
         for (int i = 1; i <= duration; i++) {
-            // Retrieve diverse meals by using offsets
-            RecommendationResponse b = breakfastList.get((i * 3 + 1) % breakfastList.size());
-            RecommendationResponse l = lunchList.get((i * 3 + 2) % lunchList.size());
-            RecommendationResponse d = dinnerList.get((i * 3 + 3) % dinnerList.size());
-            RecommendationResponse s = snackList.get((i * 3 + 4) % snackList.size());
+            RecommendationResponse b = getMeal(evaluated, breakfastList, i, "Warm Spiced Oatmeal", "Breakfast");
+            RecommendationResponse l = getMeal(evaluated, lunchList, i, "Warm Moong Dal Khichdi", "Lunch");
+            RecommendationResponse d = getMeal(evaluated, dinnerList, i, "Steamed Vegetables with Ghee", "Dinner");
+            RecommendationResponse s = getMeal(evaluated, snackList, i, "Herbal CCF Tea", "Snacks");
 
             dayPlans.add(PlanResponse.DayPlanDTO.builder()
                     .dayNumber(i)
@@ -310,5 +318,26 @@ public class PlanServiceImpl implements PlanService {
                 "Triphala: 1 tsp steeped in hot water before bed (detoxifies heavy tissues)"
             );
         }
+    }
+
+    private RecommendationResponse getMeal(List<RecommendationResponse> evaluated, List<RecommendationResponse> list, int index, String defaultTitle, String mealType) {
+        RecommendationResponse meal = null;
+        if (list != null && !list.isEmpty()) {
+            meal = list.get(index % list.size());
+        } else if (evaluated != null && !evaluated.isEmpty()) {
+            meal = evaluated.get(index % evaluated.size());
+        }
+        if (meal == null) {
+            return RecommendationResponse.builder()
+                    .id(1L)
+                    .title(defaultTitle)
+                    .recommendationStatus("Compatible")
+                    .confidenceScore(75)
+                    .reason("Cleansing fallback baseline.")
+                    .mealType(mealType)
+                    .build();
+        }
+        meal.setMealType(mealType);
+        return meal;
     }
 }

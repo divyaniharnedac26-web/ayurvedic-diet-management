@@ -38,23 +38,23 @@ public class KnowledgeLoader implements CommandLineRunner {
             return;
         }
 
-        boolean isFixedLoaded = knowledgeNodeRepository.findByNodeTypeAndName("METADATA", "FIXED_DATASET_LOADED_V2").isPresent();
+        boolean isFixedLoaded = knowledgeNodeRepository.findByNodeTypeAndName("METADATA", "ENRICHED_DATASET_LOADED_V4").isPresent();
         if (!isFixedLoaded) {
-            log.info("FIXED dataset flag not found. Wiping old tables to perform fresh load of FIXED dataset...");
+            log.info("ENRICHED dataset flag not found. Wiping old tables to perform fresh load of ENRICHED dataset...");
             jdbcTemplate.execute("DELETE FROM recommendation_history");
             jdbcTemplate.execute("DELETE FROM knowledge_edges");
             jdbcTemplate.execute("DELETE FROM knowledge_nodes");
             jdbcTemplate.execute("DELETE FROM foods");
         } else {
-            log.info("New FIXED dataset already loaded. Skipping ingestion.");
+            log.info("New ENRICHED dataset already loaded. Skipping ingestion.");
             return;
         }
 
-        String csvPath = "recipe_updated_ayurveda_enriched_FIXED.csv";
+        String csvPath = "recipe_updated_free_ENRICHED.csv";
         // Check local desktop path if default fails
         File csvFile = new File(csvPath);
         if (!csvFile.exists()) {
-            csvPath = "c:\\Users\\asus\\Desktop\\ayurdhansampada\\recipe_updated_ayurveda_enriched_FIXED.csv";
+            csvPath = "c:\\Users\\asus\\Desktop\\ayurdhansampada\\recipe_updated_free_ENRICHED.csv";
             csvFile = new File(csvPath);
         }
 
@@ -67,17 +67,26 @@ public class KnowledgeLoader implements CommandLineRunner {
         long startTime = System.currentTimeMillis();
 
         List<Food> foods = new ArrayList<>();
+        Map<String, Integer> headerMap = new HashMap<>();
         try (BufferedReader br = new BufferedReader(new FileReader(csvFile))) {
-            String header = br.readLine(); // Skip header
+            String header = readLogicalLine(br);
+            if (header != null) {
+                List<String> headers = parseCsvLine(header);
+                for (int i = 0; i < headers.size(); i++) {
+                    headerMap.put(headers.get(i).trim().toLowerCase(), i);
+                }
+            }
+            
             String line;
-            int limit = 500; // Limit ingestion to first 500 recipes for snappy startup
-            int currentCount = 0;
-            while ((line = br.readLine()) != null && currentCount < limit) {
+            while ((line = readLogicalLine(br)) != null) {
                 List<String> columns = parseCsvLine(line);
-                if (columns.size() >= 14) {
-                    String rawVegNonVeg = truncate(columns.get(4), 100);
-                    String ingredientsVal = columns.get(12);
-                    String nameVal = columns.get(0);
+                if (!columns.isEmpty()) {
+                    String nameVal = getValueByHeader(columns, headerMap, "Name");
+                    String rawVegNonVeg = getValueByHeader(columns, headerMap, "veg_non_veg");
+                    if (rawVegNonVeg.isEmpty()) {
+                        rawVegNonVeg = "Vegetarian";
+                    }
+                    String ingredientsVal = getValueByHeader(columns, headerMap, "Ingredients");
                     
                     String ingredientsLower = ingredientsVal != null ? ingredientsVal.toLowerCase() : "";
                     String nameLower = nameVal != null ? nameVal.toLowerCase() : "";
@@ -95,25 +104,37 @@ public class KnowledgeLoader implements CommandLineRunner {
                         rawVegNonVeg = "Non-Vegetarian";
                     }
 
+                    // Concatenate TranslatedInstructions and Unnamed: 5
+                    String transInst = getValueByHeader(columns, headerMap, "TranslatedInstructions");
+                    String unnamed5 = getValueByHeader(columns, headerMap, "Unnamed: 5");
+                    String combinedInstructions = transInst;
+                    if (unnamed5 != null && !unnamed5.trim().isEmpty() && !unnamed5.equalsIgnoreCase("null")) {
+                        if (combinedInstructions == null || combinedInstructions.trim().isEmpty()) {
+                            combinedInstructions = unnamed5.trim();
+                        } else {
+                            combinedInstructions = combinedInstructions.trim() + "\n" + unnamed5.trim();
+                        }
+                    }
+
                     Food food = Food.builder()
                             .recipeName(truncate(nameVal, 255))
-                            .cuisine(truncate(columns.get(1), 255))
-                            .totalTimeInMins(parseInteger(columns.get(2)))
-                            .ingredientCount(parseInteger(columns.get(3)))
-                            .vegNonVeg(rawVegNonVeg)
-                            .digestibility(truncate(columns.get(5), 255))
-                            .agniImpact(truncate(columns.get(6), 255))
-                            .doshaEffectVataPittaKapha(truncate(columns.get(7), 255))
-                            .recommendedSeason(truncate(columns.get(8), 255))
-                            .contraindications(truncate(columns.get(9), 500))
-                            .ageGroup(truncate(columns.get(10), 255))
-                            .healthGoal(truncate(columns.get(11), 255))
+                            .totalTimeInMins(parseInteger(getValueByHeader(columns, headerMap, "TotalTimeInMins")))
+                            .cuisine(truncate(getValueByHeader(columns, headerMap, "Cuisine"), 255))
+                            .translatedInstructions(combinedInstructions)
                             .ingredients(ingredientsVal)
-                            .extractedImageUrl(truncate(columns.get(13), 1000))
-                            .translatedInstructions(columns.size() > 14 ? columns.get(14) : "")
+                            .extractedImageUrl(truncate(getValueByHeader(columns, headerMap, "img_url"), 1000))
+                            .ingredientCount(parseInteger(getValueByHeader(columns, headerMap, "Ingredient-count")))
+                            .vegNonVeg(rawVegNonVeg)
+                            .digestibility(truncate(getValueByHeader(columns, headerMap, "digestibility"), 255))
+                            .agniImpact(truncate(getValueByHeader(columns, headerMap, "agni_impact"), 255))
+                            .doshaEffectVataPittaKapha(truncate(getValueByHeader(columns, headerMap, "dosha_effect_vata_pitta_kapha"), 255))
+                            .recommendedSeason(truncate(getValueByHeader(columns, headerMap, "recommended_season"), 255))
+                            .contraindications(truncate(getValueByHeader(columns, headerMap, "contraindications"), 500))
+                            .ageGroup(truncate(getValueByHeader(columns, headerMap, "age_group"), 255))
+                            .healthGoal(truncate(getValueByHeader(columns, headerMap, "health_goal"), 255))
+                            .mealType(truncate(getValueByHeader(columns, headerMap, "meal_type"), 255))
                             .build();
                     foods.add(food);
-                    currentCount++;
                 }
             }
         } catch (IOException e) {
@@ -131,8 +152,8 @@ public class KnowledgeLoader implements CommandLineRunner {
         knowledgeNodeRepository.save(
                 KnowledgeNodeEntity.builder()
                         .nodeType("METADATA")
-                        .name("FIXED_DATASET_LOADED_V2")
-                        .referenceId("fixed_loaded")
+                        .name("ENRICHED_DATASET_LOADED_V4")
+                        .referenceId("enriched_loaded")
                         .build()
         );
 
@@ -141,29 +162,45 @@ public class KnowledgeLoader implements CommandLineRunner {
     }
 
     private void buildKnowledgeGraph() {
+        log.info("Loading existing Knowledge Nodes and Edges into memory cache...");
+        List<KnowledgeNodeEntity> allNodes = knowledgeNodeRepository.findAll();
+        Map<String, KnowledgeNodeEntity> nodeMap = new HashMap<>();
+        for (KnowledgeNodeEntity node : allNodes) {
+            if (node.getName() != null) {
+                nodeMap.put(node.getNodeType() + "::" + node.getName().toLowerCase(), node);
+            }
+        }
+
+        List<KnowledgeEdgeEntity> allEdges = knowledgeEdgeRepository.findAll();
+        Set<String> edgeSet = new HashSet<>();
+        for (KnowledgeEdgeEntity edge : allEdges) {
+            edgeSet.add(edge.getSourceNodeId() + "-" + edge.getTargetNodeId() + "-" + edge.getRelationshipType());
+        }
+
+        log.info("Rebuilding Knowledge Graph relationships...");
         List<Food> foods = foodRepository.findAll();
 
         // 1. Create Core Dosha Nodes
-        KnowledgeNodeEntity vataNode = getOrCreateNode("DOSHA", "Vata", "vata");
-        KnowledgeNodeEntity pittaNode = getOrCreateNode("DOSHA", "Pitta", "pitta");
-        KnowledgeNodeEntity kaphaNode = getOrCreateNode("DOSHA", "Kapha", "kapha");
+        KnowledgeNodeEntity vataNode = getOrCreateCachedNode(nodeMap, "DOSHA", "Vata", "vata");
+        KnowledgeNodeEntity pittaNode = getOrCreateCachedNode(nodeMap, "DOSHA", "Pitta", "pitta");
+        KnowledgeNodeEntity kaphaNode = getOrCreateCachedNode(nodeMap, "DOSHA", "Kapha", "kapha");
 
         for (Food food : foods) {
             // Create Food Node
-            KnowledgeNodeEntity foodNode = getOrCreateNode("FOOD", food.getRecipeName(), String.valueOf(food.getId()));
+            KnowledgeNodeEntity foodNode = getOrCreateCachedNode(nodeMap, "FOOD", food.getRecipeName(), String.valueOf(food.getId()));
 
             // Extract Season
             if (food.getRecommendedSeason() != null && !food.getRecommendedSeason().isBlank()) {
                 String seasonStr = food.getRecommendedSeason().trim();
-                KnowledgeNodeEntity seasonNode = getOrCreateNode("SEASON", seasonStr, seasonStr.toLowerCase());
-                createEdge(foodNode.getId(), seasonNode.getId(), "RECOMMENDED_IN", 1.0);
+                KnowledgeNodeEntity seasonNode = getOrCreateCachedNode(nodeMap, "SEASON", seasonStr, seasonStr.toLowerCase());
+                createCachedEdge(edgeSet, foodNode.getId(), seasonNode.getId(), "RECOMMENDED_IN", 1.0);
             }
 
             // Extract Health Goal
             if (food.getHealthGoal() != null && !food.getHealthGoal().isBlank()) {
                 String goalStr = food.getHealthGoal().trim();
-                KnowledgeNodeEntity goalNode = getOrCreateNode("GOAL", goalStr, goalStr.toLowerCase());
-                createEdge(foodNode.getId(), goalNode.getId(), "PROMOTES", 1.0);
+                KnowledgeNodeEntity goalNode = getOrCreateCachedNode(nodeMap, "GOAL", goalStr, goalStr.toLowerCase());
+                createCachedEdge(edgeSet, foodNode.getId(), goalNode.getId(), "PROMOTES", 1.0);
             }
 
             // Extract Doshas (Vata: Pacifies | Pitta: Aggravates | Kapha: Neutral for)
@@ -182,11 +219,11 @@ public class KnowledgeLoader implements CommandLineRunner {
 
                         if (targetNodeId != null) {
                             if (action.contains("pacifies") || action.contains("balances")) {
-                                createEdge(foodNode.getId(), targetNodeId, "PACIFIES", 1.0);
+                                createCachedEdge(edgeSet, foodNode.getId(), targetNodeId, "PACIFIES", 1.0);
                             } else if (action.contains("aggravates") || action.contains("increases")) {
-                                createEdge(foodNode.getId(), targetNodeId, "AGGRAVATES", -1.0);
+                                createCachedEdge(edgeSet, foodNode.getId(), targetNodeId, "AGGRAVATES", -1.0);
                             } else {
-                                createEdge(foodNode.getId(), targetNodeId, "NEUTRAL", 0.0);
+                                createCachedEdge(edgeSet, foodNode.getId(), targetNodeId, "NEUTRAL", 0.0);
                             }
                         }
                     }
@@ -196,13 +233,49 @@ public class KnowledgeLoader implements CommandLineRunner {
         log.info("Knowledge Graph relationships successfully generated.");
     }
 
+    private KnowledgeNodeEntity getOrCreateCachedNode(Map<String, KnowledgeNodeEntity> nodeMap, String type, String name, String refId) {
+        String truncatedName = truncate(name, 255);
+        String truncatedRefId = truncate(refId, 100);
+        String key = type + "::" + truncatedName.toLowerCase();
+        
+        KnowledgeNodeEntity node = nodeMap.get(key);
+        if (node == null) {
+            node = knowledgeNodeRepository.save(
+                    KnowledgeNodeEntity.builder()
+                            .nodeType(type)
+                            .name(truncatedName)
+                            .referenceId(truncatedRefId)
+                            .build()
+            );
+            nodeMap.put(key, node);
+        }
+        return node;
+    }
+
+    private void createCachedEdge(Set<String> edgeSet, Long sourceId, Long targetId, String rel, Double weight) {
+        String key = sourceId + "-" + targetId + "-" + rel;
+        if (!edgeSet.contains(key)) {
+            knowledgeEdgeRepository.save(
+                    KnowledgeEdgeEntity.builder()
+                            .sourceNodeId(sourceId)
+                            .targetNodeId(targetId)
+                            .relationshipType(rel)
+                            .weight(weight)
+                            .build()
+            );
+            edgeSet.add(key);
+        }
+    }
+
     private KnowledgeNodeEntity getOrCreateNode(String type, String name, String refId) {
-        return knowledgeNodeRepository.findByNodeTypeAndName(type, name)
+        String truncatedName = truncate(name, 255);
+        String truncatedRefId = truncate(refId, 100);
+        return knowledgeNodeRepository.findByNodeTypeAndName(type, truncatedName)
                 .orElseGet(() -> knowledgeNodeRepository.save(
                         KnowledgeNodeEntity.builder()
                                 .nodeType(type)
-                                .name(name)
-                                .referenceId(refId)
+                                .name(truncatedName)
+                                .referenceId(truncatedRefId)
                                 .build()
                 ));
     }
@@ -227,7 +300,15 @@ public class KnowledgeLoader implements CommandLineRunner {
         return str.length() > length ? str.substring(0, length) : str;
     }
 
-    private static List<String> parseCsvLine(String line) {
+    private static String getValueByHeader(List<String> columns, Map<String, Integer> headerMap, String headerName) {
+        Integer idx = headerMap.get(headerName.toLowerCase());
+        if (idx != null && idx >= 0 && idx < columns.size()) {
+            return columns.get(idx);
+        }
+        return "";
+    }
+
+    static List<String> parseCsvLine(String line) {
         List<String> columns = new ArrayList<>();
         StringBuilder sb = new StringBuilder();
         boolean inQuotes = false;
@@ -258,6 +339,30 @@ public class KnowledgeLoader implements CommandLineRunner {
         }
 
         return columns;
+    }
+
+    private static String readLogicalLine(BufferedReader br) throws IOException {
+        String line = br.readLine();
+        if (line == null) return null;
+        
+        StringBuilder sb = new StringBuilder(line);
+        while (countQuotes(sb.toString()) % 2 != 0) {
+            String nextLine = br.readLine();
+            if (nextLine == null) break;
+            sb.append("\n").append(nextLine);
+        }
+        return sb.toString();
+    }
+    
+    private static int countQuotes(String str) {
+        int count = 0;
+        int len = str.length();
+        for (int i = 0; i < len; i++) {
+            if (str.charAt(i) == '"') {
+                count++;
+            }
+        }
+        return count;
     }
 
     private static Integer parseInteger(String val) {

@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ArogyaDhanSampada PDF Report Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Modern Ayurvedic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
+  
+  <!-- html2pdf.js CDN library for high fidelity HTML to PDF rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #1f4b3a;
+      --primary-heading: #16261e;
+      --accent: #3f9d6c;
+      --border: #dbe8de;
+      --bg-light: #f5f9f6;
+      --text-body: #43524a;
+      --text-muted: #74857b;
+      
+      --color-vata: #1f4b3a;
+      --color-pitta: #d97706;
+      --color-kapha: #ea580c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-body);
+      background-color: #f3f4f6;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    /* Action bar */
+    .action-bar {
+      max-width: 800px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 15px 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--accent);
+    }
+
+    /* Print Paper Container */
+    #report-container {
+      background: white;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20mm 15mm;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+      border-radius: 8px;
+    }
+
+    .print-page {
+      position: relative;
+      background: white;
+    }
+
+    /* Typography & Visual Details */
+    h1, h2, h3, h4, .font-serif {
+      font-family: 'Lora', serif;
+    }
+
+    .header-block {
+      border-bottom: 4px solid var(--primary);
+      padding-bottom: 16px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header-title {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--primary-heading);
+      letter-spacing: -0.5px;
+    }
+
+    .header-subtitle {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .header-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Profile / Context Grid */
+    .profile-grid {
+      display: grid;
+      grid-template-cols: 1fr 1fr;
+      gap: 30px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .profile-column-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .profile-item {
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .profile-item strong {
+      font-weight: 600;
+      color: var(--primary-heading);
+    }
+
+    /* Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-cols: repeat(4, 1fr);
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background-color: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-card.vata { border-color: color-mix(in srgb, var(--color-vata) 30%, transparent); }
+    .stat-card.pitta { border-color: color-mix(in srgb, var(--color-pitta) 30%, transparent); }
+    .stat-card.kapha { border-color: color-mix(in srgb, var(--color-kapha) 30%, transparent); }
+
+    .stat-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-heading);
+      margin-top: 4px;
+    }
+
+    .stat-card.vata .stat-label { color: var(--color-vata); }
+    .stat-card.pitta .stat-label { color: var(--color-pitta); }
+    .stat-card.kapha .stat-label { color: var(--color-kapha); }
+
+    /* Core Dietary Rules */
+    .rules-section {
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-heading);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-cols: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .rules-column-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .rules-favor .rules-column-title { color: var(--primary); }
+    .rules-avoid .rules-column-title { color: #b3473f; }
+
+    .rules-list {
+      list-style-type: disc;
+      padding-left: 16px;
+      font-size: 13px;
+    }
+
+    .rules-list li {
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    /* Tables */
+    .table-container {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--primary);
+      color: white;
+      font-weight: 600;
+      padding: 10px 12px;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    /* Matrix Table Layouts */
+    .matrix-table th {
+      text-align: center;
+    }
+    .matrix-table th:first-child {
+      text-align: left;
+    }
+
+    .matrix-meal-name {
+      font-weight: 700;
+      color: var(--primary-heading);
+    }
+
+    .matrix-match {
+      font-size: 10px;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .matrix-note {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    /* Dinacharya specific style */
+    .dinacharya-table td {
+      vertical-align: middle;
+    }
+    .dinacharya-time {
+      font-weight: 600;
+      color: var(--primary-heading);
+      white-space: nowrap;
+    }
+    .dinacharya-activity {
+      font-weight: 600;
+      color: var(--primary-heading);
+    }
+    .dinacharya-insight {
+      font-size: 11px;
+      color: var(--text-body);
+    }
+
+    /* Herbs cards */
+    .herbs-grid {
+      display: grid;
+      grid-template-cols: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .herb-card {
+      border: 1px solid var(--border);
+      padding: 15px;
+      border-radius: 8px;
+      background-color: var(--bg-light);
+    }
+
+    .herb-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-heading);
+    }
+
+    .herb-effect {
+      font-size: 12px;
+      color: var(--text-body);
+      margin-top: 2px;
+    }
+
+    .herb-dosage {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      background-color: #e6f2ea;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    /* Footer styling */
+    .footer-disclaimer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 30px;
+      padding-top: 15px;
+      border-t: 1px solid var(--border);
+    }
+
+    /* Page-break helpers for PDF renderer */
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+      padding-top: 10px;
+    }
+
+    .avoid-break {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Media Print Adjustments */
+    @media print {
+      body {
+        background-color: white;
+        padding: 0;
+      }
+      .action-bar {
+        display: none !important;
+      }
+      #report-container {
+        box-shadow: none;
+        padding: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Live interactive control bar -->
+  <div class="action-bar">
+    <div>
+      <h2 style="font-size: 16px; color: var(--primary-heading);">ArogyaDhanSampada PDF Engine</h2>
+      <p style="font-size: 12px; color: var(--text-muted);">Dynamic Client-Side Template Rendering & PDF Export</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <button class="btn" onclick="generatePDF()">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+          <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+        </svg>
+        Export PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Report Body -->
+  <div id="report-container">
+    <div class="print-page" id="report-content">
+      
+      <!-- Page 1 Header -->
+      <div class="header-block">
+        <h1 class="header-title">ArogyaDhanSampada</h1>
+        <p class="header-subtitle">Personalized Ayurvedic Diet & Wellness Plan</p>
+        <p class="header-date" id="date-label">Generated on --/--/----</p>
+      </div>
+
+      <!-- User Profile & Context -->
+      <div class="profile-grid">
+        <div>
+          <h3 class="profile-column-title">User Profile</h3>
+          <p class="profile-item"><strong>Name:</strong> <span id="user-name">-</span></p>
+          <p class="profile-item"><strong>DOB:</strong> <span id="user-dob">-</span></p>
+          <p class="profile-item"><strong>Gender:</strong> <span id="user-gender">-</span></p>
+          <p class="profile-item"><strong>Height:</strong> <span id="user-height">-</span> cm &nbsp;|&nbsp; <strong>Weight:</strong> <span id="user-weight">-</span> kg</p>
+        </div>
+        <div>
+          <h3 class="profile-column-title">Metabolic & Environmental Context</h3>
+          <p class="profile-item"><strong>Location:</strong> <span id="user-location">-</span></p>
+          <p class="profile-item"><strong>Season:</strong> <span id="user-season">-</span></p>
+          <p class="profile-item"><strong>Goal Scope:</strong> <span id="user-goals">-</span></p>
+          <p class="profile-item"><strong>Dietary Path:</strong> <span id="user-diet">-</span></p>
+        </div>
+      </div>
+
+      <!-- badges cards grid -->
+      <div class="stats-grid">
+        <div class="stat-card vata">
+          <span class="stat-label">Calorie Target</span>
+          <div class="stat-value" id="val-calories">- kcal</div>
+        </div>
+        <div class="stat-card vata">
+          <span class="stat-label">Vata Level</span>
+          <div class="stat-value" id="val-vata">-%</div>
+        </div>
+        <div class="stat-card pitta">
+          <span class="stat-label">Pitta Level</span>
+          <div class="stat-value" id="val-pitta">-%</div>
+        </div>
+        <div class="stat-card kapha">
+          <span class="stat-label">Kapha Level</span>
+          <div class="stat-value" id="val-kapha">-%</div>
+        </div>
+      </div>
+
+      <!-- Core Dietary Rules -->
+      <div class="rules-section">
+        <h2 class="section-title">Core Dietary Rules</h2>
+        <div class="rules-grid">
+          <div class="rules-favor">
+            <h3 class="rules-column-title">Foods to Favor</h3>
+            <ul class="rules-list" id="list-favor"></ul>
+          </div>
+          <div class="rules-avoid">
+            <h3 class="rules-column-title">Foods to Avoid</h3>
+            <ul class="rules-list" id="list-avoid"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Meal Plan Area -->
+      <div id="meal-plan-section" class="avoid-break" style="margin-top: 30px;">
+        <!-- Filled programmatically -->
+      </div>
+
+      <!-- Daily Dinacharya (Personalized Routine) -->
+      <div class="page-break" id="dinacharya-section">
+        <h2 class="section-title">Daily Dinacharya Rhythm</h2>
+        <div class="table-container">
+          <table class="dinacharya-table">
+            <thead>
+              <tr>
+                <th style="width: 100px;">Time</th>
+                <th style="width: 200px;">Activity</th>
+                <th>Ayurvedic Insight</th>
+              </tr>
+            </thead>
+            <tbody id="dinacharya-table-body">
+              <!-- Filled programmatically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Herbal Formulations section -->
+      <div class="page-break" id="herbs-section">
+        <h2 class="section-title">Herbal Formulations & Ojas Support</h2>
+        <div class="herbs-grid" id="herbs-container">
+          <!-- Filled programmatically -->
+        </div>
+      </div>
+
+      <!-- Disclaimer Footer -->
+      <div class="footer-disclaimer">
+        This document is generated by ArogyaDhanSampada. Consult an Ayurvedic expert for customized therapies.
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Load local sample data by default
+    const defaultData = {
+      "user_profile": {
+        "name": "reena joshi",
+        "dob": "2002-12-12",
+        "gender": "Female",
+        "height": 167,
+        "weight": 62,
+        "dietary_path": "Non-Vegetarian",
+        "health_goals": "7-Day Weekly Rhythm Plan"
+      },
+      "metabolic_context": {
+        "location": "Mulshi, Maharashtra, India",
+        "season": "Vasanta (Spring)"
+      },
+      "calorie_target": 2050,
+      "dosha_levels": {
+        "vata": 67,
+        "pitta": 17,
+        "kapha": 16
+      },
+      "dietary_rules": {
+        "favor": [
+          "Cooling foods: cucumber, coconut, melon, leafy greens",
+          "Sweet, ripe fruits rather than sour or fermented ones",
+          "Mint, coriander and fennel to soothe digestive heat",
+          "Moderate portions of ghee and coconut oil"
+        ],
+        "avoid": [
+          "Excess chili, garlic and fried, oily food",
+          "Alcohol, vinegar and fermented condiments",
+          "Red meat and excess salt",
+          "Eating late at night or skipping meals when hungry"
+        ]
+      },
+      "meal_plan": {
+        "duration_type": "1 Week",
+        "days": [
+          {
+            "label": "Day 1",
+            "meals": {
+              "breakfast": { "dish": "Warm Spiced Oatmeal with Sliced Almonds and Maple", "match": 92, "note": "Grounding oats soothe Vata wind." },
+              "lunch": { "dish": "Warm Moong Dal Khichdi with Melted Ghee", "match": 95, "note": "Balances Agni." },
+              "snacks_tea": { "dish": "Warm CCF (Cumin Coriander Fennel) Tea", "match": 88, "note": "Supports digestion." },
+              "dinner": { "dish": "Baked Chicken Breast with Warm Roasted Carrots", "match": 91, "note": "Nourishes without taxing Vata." }
+            }
+          }
+        ]
+      },
+      "dinacharya": [
+        { "time": "6:00 AM", "activity": "Cooling wake up", "insight": "Drink room-temperature mint water." }
+      ],
+      "herbal_formulations": [
+        { "name": "Shatavari", "effect": "nourishing, cools Pitta fire", "dosage": "1/2 tsp in milk mid-morning" }
+      ]
+    };
+
+    // Render logic
+    function renderReport(data) {
+      if (!data) return;
+
+      try {
+        // Set date
+        document.getElementById('date-label').innerText = 'Generated on ' + new Date().toLocaleDateString();
+
+        // 1. Profile details
+        const profile = data.user_profile || {};
+        document.getElementById('user-name').innerText = profile.name || 'Jane Doe';
+        document.getElementById('user-dob').innerText = profile.dob || '-';
+        document.getElementById('user-gender').innerText = profile.gender || '-';
+        document.getElementById('user-height').innerText = profile.height || '-';
+        document.getElementById('user-weight').innerText = profile.weight || '-';
+        document.getElementById('user-diet').innerText = profile.dietary_path || '-';
+        document.getElementById('user-goals').innerText = profile.health_goals || '-';
+
+        // 2. Metabolic context
+        const context = data.metabolic_context || {};
+        document.getElementById('user-location').innerText = context.location || '-';
+        document.getElementById('user-season').innerText = context.season || '-';
+
+        // 3. Stats / Calorie target
+        document.getElementById('val-calories').innerText = (data.calorie_target || 2000) + ' kcal';
+        const doshas = data.dosha_levels || { vata: 33, pitta: 33, kapha: 34 };
+        document.getElementById('val-vata').innerText = (doshas.vata || 0) + '%';
+        document.getElementById('val-pitta').innerText = (doshas.pitta || 0) + '%';
+        document.getElementById('val-kapha').innerText = (doshas.kapha || 0) + '%';
+
+        // 4. Dietary Rules
+        const rules = data.dietary_rules || { favor: [], avoid: [] };
+        const favorList = document.getElementById('list-favor');
+        favorList.innerHTML = '';
+        (rules.favor || []).forEach(item => {
+          const li = document.createElement('li');
+          li.innerText = item;
+          favorList.appendChild(li);
+        });
+
+        const avoidList = document.getElementById('list-avoid');
+        avoidList.innerHTML = '';
+        (rules.avoid || []).forEach(item => {
+          const li = document.createElement('li');
+          li.innerText = item;
+          avoidList.appendChild(li);
+        });
+
+        // 5. Dynamic Meal Plan (Matrix Renderer)
+        renderMealPlan(data.meal_plan);
+
+        // 6. Dinacharya Rhythm Table
+        const dinaBody = document.getElementById('dinacharya-table-body');
+        dinaBody.innerHTML = '';
+        (data.dinacharya || []).forEach((item, idx) => {
+          const row = document.createElement('tr');
+          if (idx % 2 === 0) row.style.backgroundColor = 'var(--bg-light)';
+          
+          row.innerHTML = `
+            <td class="dinacharya-time">${item.time || ''}</td>
+            <td class="dinacharya-activity">${item.activity || ''}</td>
+            <td class="dinacharya-insight">${item.insight || ''}</td>
+          `;
+          dinaBody.appendChild(row);
+        });
+
+        // 7. Herbal Formulations
+        const herbsContainer = document.getElementById('herbs-container');
+        herbsContainer.innerHTML = '';
+        (data.herbal_formulations || []).forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'herb-card';
+          card.innerHTML = `
+            <h4 class="herb-title">${item.name || ''}</h4>
+            <p class="herb-effect">${item.effect || ''}</p>
+            <span class="herb-dosage">${item.dosage || ''}</span>
+          `;
+          herbsContainer.appendChild(card);
+        });
+
+      } catch (err) {
+        console.error('Error rendering template DOM:', err);
+      }
+    }
+
+    function renderMealPlan(mealPlan) {
+      const section = document.getElementById('meal-plan-section');
+      section.innerHTML = '';
+
+      if (!mealPlan || !mealPlan.days || mealPlan.days.length === 0) return;
+
+      const duration = mealPlan.duration_type || '1 Week';
+      
+      const title = document.createElement('h2');
+      title.className = 'section-title';
+      title.innerText = duration + ' Wellness Meal Matrix';
+      section.appendChild(title);
+
+      if (duration === '1 Month') {
+        // Render 4 separate weekly tables, each inside a separate avoidance block
+        // Group the 30 days array into sets of 7 days
+        const days = mealPlan.days;
+        const weeksCount = Math.ceil(days.length / 7);
+
+        for (let w = 0; w < weeksCount; w++) {
+          const weekDays = days.slice(w * 7, (w + 1) * 7);
+          const wrapper = document.createElement('div');
+          wrapper.className = 'table-container avoid-break';
+          if (w > 0) wrapper.className += ' page-break';
+          wrapper.style.marginTop = '20px';
+
+          const subtitle = document.createElement('h3');
+          subtitle.style.fontFamily = 'Lora, serif';
+          subtitle.style.fontSize = '14px';
+          subtitle.style.color = 'var(--primary-heading)';
+          subtitle.style.marginBottom = '10px';
+          subtitle.innerText = 'Week ' + (w + 1) + ' Plan';
+          wrapper.appendChild(subtitle);
+
+          const table = buildMatrixTable(weekDays);
+          wrapper.appendChild(table);
+          section.appendChild(wrapper);
+        }
+      } else {
+        // Single Week or Single Day table
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-container';
+        const table = buildMatrixTable(mealPlan.days);
+        wrapper.appendChild(table);
+        section.appendChild(wrapper);
+      }
+    }
+
+    function buildMatrixTable(days) {
+      const table = document.createElement('table');
+      table.className = 'matrix-table';
+
+      // 1. Headers Row
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+      
+      const thMeal = document.createElement('th');
+      thMeal.innerText = 'Meal';
+      thMeal.style.width = '100px';
+      headerRow.appendChild(thMeal);
+
+      days.forEach(day => {
+        const thDay = document.createElement('th');
+        thDay.innerText = day.label || 'Day';
+        thDay.style.textAlign = 'center';
+        headerRow.appendChild(thDay);
+      });
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      // 2. Body Rows (Breakfast, Lunch, Snacks/Tea, Dinner)
+      const tbody = document.createElement('tbody');
+      
+      // Determine unique keys dynamically from first day's meals
+      const mealKeys = Object.keys(days[0].meals || { breakfast: {}, lunch: {}, snacks_tea: {}, dinner: {} });
+      
+      // Map keys to readable titles
+      const keyTitles = {
+        breakfast: '🌅 Breakfast',
+        lunch: '🥗 Lunch',
+        snacks_tea: '🍵 Snacks / Tea',
+        snacks: '🍵 Snacks / Tea',
+        dinner: '🌙 Dinner'
+      };
+
+      mealKeys.forEach((key, keyIdx) => {
+        const tr = document.createElement('tr');
+        if (keyIdx % 2 === 1) tr.style.backgroundColor = 'var(--bg-light)';
+
+        const tdLabel = document.createElement('td');
+        tdLabel.style.fontWeight = 'bold';
+        tdLabel.style.color = 'var(--primary)';
+        tdLabel.innerText = keyTitles[key] || key.charAt(0).toUpperCase() + key.slice(1);
+        tr.appendChild(tdLabel);
+
+        days.forEach(day => {
+          const tdMeal = document.createElement('td');
+          tdMeal.style.borderLeft = '1px solid var(--border)';
+          tdMeal.style.textAlign = 'center';
+          
+          const mealObj = (day.meals && day.meals[key]) || {};
+          if (mealObj.dish) {
+            tdMeal.innerHTML = `
+              <div class="matrix-meal-name">${mealObj.dish}</div>
+            `;
+          } else {
+            tdMeal.innerHTML = '<div style="color: var(--text-muted);">—</div>';
+          }
+          tr.appendChild(tdMeal);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      return table;
+    }
+
+    // Call dynamic rendering on load
+    window.onload = function() {
+      // Check if external data injected
+      if (window.reportData) {
+        renderReport(window.reportData);
+      } else {
+        // Fallback default sample local data
+        renderReport(defaultData);
+      }
+    };
+
+    // Client-side html2pdf function
+    function generatePDF() {
+      const element = document.getElementById('report-content');
+      const profileName = document.getElementById('user-name').innerText;
+      
+      const opt = {
+        margin:       15,
+        filename:     'arogyadhansampada_' + profileName.replace(/\s+/g, '_').toLowerCase() + '_plan.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, letterRendering: true },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak:    { mode: ['css', 'legacy'] }
+      };
+      
+      // Execute pdf download
+      html2pdf().set(opt).from(element).save();
+    }
+  </script>
+</body>
+</html>

@@ -70,11 +70,10 @@ public class RuleEvaluator {
 
         // 3. Medical Exclusions (e.g. Diabetes)
         if (userProfile.getAssessmentResult() != null) {
-            // Check if user has diabetes clinical constraint (or check allergies/conditions list)
-            boolean isDiabetic = userProfile.getAllergies().stream().anyMatch(a -> a.toLowerCase().contains("diabet")) 
-                    || (userProfile.getAssessmentResult().getAgniState() != null && userProfile.getAssessmentResult().getAgniState().toLowerCase().contains("diabet"));
+            String agniState = userProfile.getAssessmentResult().getAgniState();
+            boolean isDiabetic = (userProfile.getAllergies() != null && userProfile.getAllergies().stream().anyMatch(a -> a != null && a.toLowerCase().contains("diabet"))) 
+                    || (agniState != null && agniState.toLowerCase().contains("diabet"));
             
-            // To be thorough, check if any condition is marked. Let's also check for starch exclusions
             if (isDiabetic) {
                 if (ingredientsLower.contains("sugar") || ingredientsLower.contains("potato") || ingredientsLower.contains("jaggery") || ingredientsLower.contains("sweetener") || ingredientsLower.contains("starch")) {
                     result.isCompatible = false;

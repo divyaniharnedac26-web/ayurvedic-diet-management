@@ -1,0 +1,284 @@
+{
+  "user_profile": {
+    "name": "reena joshi",
+    "dob": "2002-12-12",
+    "gender": "Female",
+    "height": 167,
+    "weight": 62,
+    "dietary_path": "Non-Vegetarian",
+    "health_goals": "7-Day Weekly Rhythm Plan"
+  },
+  "metabolic_context": {
+    "location": "Mulshi, Maharashtra, India",
+    "season": "Vasanta (Spring)"
+  },
+  "calorie_target": 2050,
+  "dosha_levels": {
+    "vata": 67,
+    "pitta": 17,
+    "kapha": 16
+  },
+  "dietary_rules": {
+    "favor": [
+      "Cooling foods: cucumber, coconut, melon, leafy greens",
+      "Sweet, ripe fruits rather than sour or fermented ones",
+      "Mint, coriander and fennel to soothe digestive heat",
+      "Moderate portions of ghee and coconut oil"
+    ],
+    "avoid": [
+      "Excess chili, garlic and fried, oily food",
+      "Alcohol, vinegar and fermented condiments",
+      "Red meat and excess salt",
+      "Eating late at night or skipping meals when hungry"
+    ]
+  },
+  "meal_plan": {
+    "duration_type": "1 Week",
+    "days": [
+      {
+        "label": "Day 1",
+        "meals": {
+          "breakfast": {
+            "dish": "Warm Spiced Oatmeal with Sliced Almonds and Maple",
+            "match": 92,
+            "note": "Grounding oats combined with warm almonds soothe Vata wind qualities."
+          },
+          "lunch": {
+            "dish": "Warm Moong Dal Khichdi with Melted Ghee",
+            "match": 95,
+            "note": "Easy-to-digest split mung dal combined with ghee balances digestive Agni."
+          },
+          "snacks_tea": {
+            "dish": "Warm CCF (Cumin Coriander Fennel) Tea",
+            "match": 88,
+            "note": "Supports optimal assimilation and prevents bloating."
+          },
+          "dinner": {
+            "dish": "Baked Chicken Breast with Warm Roasted Carrots",
+            "match": 91,
+            "note": "Nourishing, warm protein that builds tissues without overworking Vata digestion."
+          }
+        }
+      },
+      {
+        "label": "Day 2",
+        "meals": {
+          "breakfast": {
+            "dish": "Soft Scrambled Eggs with Steamed Spinach and Ghee",
+            "match": 89,
+            "note": "Nourishing morning protein that keeps energy steady throughout the day."
+          },
+          "lunch": {
+            "dish": "Mildly Spiced Chicken Stew with Root Vegetables",
+            "match": 93,
+            "note": "A highly grounding stew packed with warming root vegetables."
+          },
+          "snacks_tea": {
+            "dish": "Stewed Pears with Cardamom and Honey",
+            "match": 90,
+            "note": "Sweet, warm, cooked pears pacify Vata dryness qualities."
+          },
+          "dinner": {
+            "dish": "Butternut Squash Soup with Sautéed Tofu",
+            "match": 86,
+            "note": "Light yet grounding evening meal that won't disrupt Vata's overnight rest."
+          }
+        }
+      },
+      {
+        "label": "Day 3",
+        "meals": {
+          "breakfast": {
+            "dish": "Steamed Rava Upma with Carrots and Fennel Seeds",
+            "match": 87,
+            "note": "Light, warm, textured grain that stimulates early morning appetite."
+          },
+          "lunch": {
+            "dish": "Stewed Red Lentil Dahl with Basmati Rice",
+            "match": 94,
+            "note": "Perfectly balanced legumes over soft rice to nourish body tissues."
+          },
+          "snacks_tea": {
+            "dish": "Spiced Almond Milk with Nutmeg and Ashwagandha",
+            "match": 92,
+            "note": "A soothing drink that calms Vata nervous tension."
+          },
+          "dinner": {
+            "dish": "Steamed Seabass with Warm Ginger Garlic Greens",
+            "match": 90,
+            "note": "Easily digestible fish that provides healthy fats to ground Vata."
+          }
+        }
+      },
+      {
+        "label": "Day 4",
+        "meals": {
+          "breakfast": {
+            "dish": "Stewed Apples with Cinnamon and Ground Ginger",
+            "match": 91,
+            "note": "Warming breakfast that kindles Agni without taxing the digestive system."
+          },
+          "lunch": {
+            "dish": "Steamed Salmon Filet with Asparagus and Basmati Rice",
+            "match": 95,
+            "note": "Rich in omega-3 fatty acids, ideal for Vata joint lubrication."
+          },
+          "snacks_tea": {
+            "dish": "Roasted Pumpkin Seeds with a Pinch of Rock Salt",
+            "match": 85,
+            "note": "Nutrient-dense seeds that provide stable energy in the afternoon."
+          },
+          "dinner": {
+            "dish": "Zucchini Noodles with Creamy Coconut Pesto",
+            "match": 87,
+            "note": "Light, cooling, easily digestible meal suited for early dinners."
+          }
+        }
+      },
+      {
+        "label": "Day 5",
+        "meals": {
+          "breakfast": {
+            "dish": "Soft Rice Idli with Mild Coconut Chutney",
+            "match": 89,
+            "note": "Fermented, soft rice cakes that are gentle on Vata digestion."
+          },
+          "lunch": {
+            "dish": "Carrot Ginger Soup with Quinoa Pilaf",
+            "match": 92,
+            "note": "Warming, anti-inflammatory lunch that grounds the nervous system."
+          },
+          "snacks_tea": {
+            "dish": "Fresh Ginger Tea with a Dash of Lemon Juice",
+            "match": 88,
+            "note": "Kindles weak mid-afternoon digestive fires."
+          },
+          "dinner": {
+            "dish": "Warm Mung Bean Soup with Steamed Kale",
+            "match": 89,
+            "note": "Deeply detoxifying and light soup to aid restorative sleep."
+          }
+        }
+      },
+      {
+        "label": "Day 6",
+        "meals": {
+          "breakfast": {
+            "dish": "Spiced Sweet Potato Hash with Poached Egg",
+            "match": 93,
+            "note": "Hearty, grounding root vegetables paired with clean protein."
+          },
+          "lunch": {
+            "dish": "Mild Lamb Korma with Roasted Zucchini and Rice",
+            "match": 90,
+            "note": "Nourishing, protein-rich dish that strengthens a depleted Vata constitution."
+          },
+          "snacks_tea": {
+            "dish": "Warm Coconut Milk Cocoa with a Pinch of Cinnamon",
+            "match": 87,
+            "note": "Grounding healthy fats paired with circulation-boosting spices."
+          },
+          "dinner": {
+            "dish": "Turkey Meatballs in a Mild Fennel Tomato Broth",
+            "match": 91,
+            "note": "Light yet building evening protein that supports Vata recovery."
+          }
+        }
+      },
+      {
+        "label": "Day 7",
+        "meals": {
+          "breakfast": {
+            "dish": "Avocado Toast on Sourdough with a Sprinkle of Hemp Seeds",
+            "match": 88,
+            "note": "Healthy fats from avocado keep the Vata nervous system balanced."
+          },
+          "lunch": {
+            "dish": "Yellow Split Pea Soup with Sautéed Swiss Chard",
+            "match": 92,
+            "note": "Comforting, warm soup that promotes complete digestive assimilation."
+          },
+          "snacks_tea": {
+            "dish": "Soaked Dates Stuffed with Almond Butter",
+            "match": 94,
+            "note": "Nutrient-dense sweet treat that provides sustainable stamina."
+          },
+          "dinner": {
+            "dish": "Baked Sweet Potato with Ghee and Roasted Asparagus",
+            "match": 90,
+            "note": "Grounding sweet potato with ghee satisfies evening Vata requirements."
+          }
+        }
+      }
+    ]
+  },
+  "dinacharya": [
+    {
+      "time": "6:00 AM",
+      "activity": "Cooling wake up",
+      "insight": "Drink room-temperature mint water to soothe internal heat and hydrate channels."
+    },
+    {
+      "time": "6:30 AM",
+      "activity": "Abhyanga self-massage",
+      "insight": "Cooling coconut oil application lubricates joints and calms the nervous system."
+    },
+    {
+      "time": "7:15 AM",
+      "activity": "Sheetali pranayama",
+      "insight": "Cooling breathwork helps clear the mind and regulate body temperature."
+    },
+    {
+      "time": "8:00 AM",
+      "activity": "Refreshing breakfast",
+      "insight": "Sweet fruits or coconut spiced oats ground daily energy for the morning."
+    },
+    {
+      "time": "12:30 PM",
+      "activity": "Midday meal",
+      "insight": "Consuming your largest meal aids digestion when the Agni fire is highest."
+    },
+    {
+      "time": "3:30 PM",
+      "activity": "CCF Tea",
+      "insight": "A cooling fennel-skewed infusion eases afternoon bloating."
+    },
+    {
+      "time": "6:00 PM",
+      "activity": "Sunset wind-down",
+      "insight": "A light nature walk in the cool evening breeze reduces daily stress accumulation."
+    },
+    {
+      "time": "7:00 PM",
+      "activity": "Cooling dinner",
+      "insight": "Light, easily digestible evening nutrition like zucchini curry or steamed fish."
+    },
+    {
+      "time": "9:00 PM",
+      "activity": "Shatavari milk",
+      "insight": "A soothing Pitta-balancing evening drink grounds Vata and aids sleep."
+    },
+    {
+      "time": "10:00 PM",
+      "activity": "Restful Nidra",
+      "insight": "Sleep before 10 PM replenishes vital energy and promotes cellular detox."
+    }
+  ],
+  "herbal_formulations": [
+    {
+      "name": "Shatavari",
+      "effect": "nourishing, cools Pitta fire",
+      "dosage": "1/2 tsp in milk mid-morning"
+    },
+    {
+      "name": "Triphala",
+      "effect": "clears digestive tract heat",
+      "dosage": "1 tsp steeped in water before bed"
+    },
+    {
+      "name": "Brahmi",
+      "effect": "soothes irritability and mental drive",
+      "dosage": "1/4 tsp in the morning"
+    }
+  ]
+}

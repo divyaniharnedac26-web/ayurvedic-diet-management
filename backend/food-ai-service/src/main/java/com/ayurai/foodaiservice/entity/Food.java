@@ -51,6 +51,9 @@ public class Food {
     @Column(name = "health_goal")
     private String healthGoal;
 
+    @Column(name = "meal_type")
+    private String mealType;
+
     @Lob
     @Column(name = "ingredients", columnDefinition = "TEXT")
     private String ingredients;

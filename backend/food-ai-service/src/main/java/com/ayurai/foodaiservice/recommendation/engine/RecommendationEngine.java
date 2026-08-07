@@ -36,21 +36,61 @@ public class RecommendationEngine {
     private final RuleEvaluator ruleEvaluator;
     private final UserClient userClient;
 
+    public static class KnowledgeGraphCache {
+        public final Map<String, KnowledgeNodeEntity> nodesByRef = new HashMap<>();
+        public final Map<Long, List<KnowledgeEdgeEntity>> edgesBySource = new HashMap<>();
+        public final Map<Long, KnowledgeNodeEntity> nodesById = new HashMap<>();
+    }
+
+    @Transactional(readOnly = true)
+    public KnowledgeGraphCache buildCache() {
+        log.info("Pre-loading entire Knowledge Graph into memory cache...");
+        KnowledgeGraphCache cache = new KnowledgeGraphCache();
+        List<KnowledgeNodeEntity> nodes = knowledgeNodeRepository.findAll();
+        for (KnowledgeNodeEntity n : nodes) {
+            cache.nodesById.put(n.getId(), n);
+            if (n.getNodeType() != null && n.getReferenceId() != null) {
+                cache.nodesByRef.put(n.getNodeType() + ":" + n.getReferenceId(), n);
+            }
+        }
+        List<KnowledgeEdgeEntity> edges = knowledgeEdgeRepository.findAll();
+        for (KnowledgeEdgeEntity e : edges) {
+            cache.edgesBySource.computeIfAbsent(e.getSourceNodeId(), k -> new ArrayList<>()).add(e);
+        }
+        log.info("Knowledge Graph cache built successfully: {} nodes, {} edges", cache.nodesById.size(), edges.size());
+        return cache;
+    }
+
     @Transactional
     public RecommendationResponse evaluateRecipe(Long userId, Long recipeId) {
-        log.info("Evaluating recipe compatibility: userId={}, recipeId={}", userId, recipeId);
-        
+        UserProfileResponseDTO profile = fetchUserProfile(userId);
         Food food = foodRepository.findById(recipeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Recipe not found for ID: " + recipeId));
+        return evaluateRecipe(userId, food, profile, true, null);
+    }
 
-        UserProfileResponseDTO profile = fetchUserProfile(userId);
+    @Transactional
+    public RecommendationResponse evaluateRecipe(Long userId, Long recipeId, UserProfileResponseDTO profile) {
+        Food food = foodRepository.findById(recipeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Recipe not found for ID: " + recipeId));
+        return evaluateRecipe(userId, food, profile, true, null);
+    }
+
+    @Transactional
+    public RecommendationResponse evaluateRecipe(Long userId, Food food, UserProfileResponseDTO profile, boolean saveToDb, KnowledgeGraphCache cache) {
+        return evaluateRecipeNoTx(userId, food, profile, saveToDb, cache);
+    }
+
+    public RecommendationResponse evaluateRecipeNoTx(Long userId, Food food, UserProfileResponseDTO profile, boolean saveToDb, KnowledgeGraphCache cache) {
+        Long recipeId = food.getId();
 
         // 1. Evaluate Rule-Based Expert System (Hard Constraints)
         RuleEvaluator.EvaluationResult filterResult = ruleEvaluator.evaluate(food, profile);
         if (!filterResult.isCompatible) {
-            log.info("Recipe {} filtered out by Rule Engine for user {}: {}", recipeId, userId, filterResult.reason);
             RecommendationResponse response = buildIncompatibleResponse(food, filterResult.reason);
-            saveHistory(userId, recipeId, response);
+            if (saveToDb) {
+                saveHistory(userId, recipeId, response);
+            }
             return response;
         }
 
@@ -58,10 +98,15 @@ public class RecommendationEngine {
         double score = 50.0; // Base score
         StringBuilder reasonSb = new StringBuilder("Balanced compatibility. ");
 
-        Optional<KnowledgeNodeEntity> foodNodeOpt = knowledgeNodeRepository.findByNodeTypeAndReferenceId("FOOD", String.valueOf(recipeId));
+        Optional<KnowledgeNodeEntity> foodNodeOpt = (cache != null)
+                ? Optional.ofNullable(cache.nodesByRef.get("FOOD:" + recipeId))
+                : knowledgeNodeRepository.findByNodeTypeAndReferenceId("FOOD", String.valueOf(recipeId));
+
         if (foodNodeOpt.isPresent()) {
             Long foodNodeId = foodNodeOpt.get().getId();
-            List<KnowledgeEdgeEntity> edges = knowledgeEdgeRepository.findBySourceNodeId(foodNodeId);
+            List<KnowledgeEdgeEntity> edges = (cache != null)
+                    ? cache.edgesBySource.getOrDefault(foodNodeId, Collections.emptyList())
+                    : knowledgeEdgeRepository.findBySourceNodeId(foodNodeId);
 
             double doshaMatchSum = 0.0;
             boolean hasDoshaEdges = false;
@@ -80,7 +125,10 @@ public class RecommendationEngine {
 
             for (KnowledgeEdgeEntity edge : edges) {
                 Long targetId = edge.getTargetNodeId();
-                Optional<KnowledgeNodeEntity> targetNode = knowledgeNodeRepository.findById(targetId);
+                Optional<KnowledgeNodeEntity> targetNode = (cache != null)
+                        ? Optional.ofNullable(cache.nodesById.get(targetId))
+                        : knowledgeNodeRepository.findById(targetId);
+
                 if (targetNode.isPresent()) {
                     KnowledgeNodeEntity node = targetNode.get();
                     if ("DOSHA".equals(node.getNodeType())) {
@@ -161,9 +209,12 @@ public class RecommendationEngine {
                 .instructions(food.getTranslatedInstructions())
                 .dosha(formatDoshaEffect(food.getDoshaEffectVataPittaKapha()))
                 .time(food.getTotalTimeInMins() != null ? food.getTotalTimeInMins() + " min" : "30 min")
+                .mealType(food.getMealType())
                 .build();
 
-        saveHistory(userId, recipeId, response);
+        if (saveToDb) {
+            saveHistory(userId, recipeId, response);
+        }
         return response;
     }
 
@@ -192,6 +243,7 @@ public class RecommendationEngine {
                         .instructions(food.getTranslatedInstructions())
                         .dosha(formatDoshaEffect(food.getDoshaEffectVataPittaKapha()))
                         .time(food.getTotalTimeInMins() != null ? food.getTotalTimeInMins() + " min" : "30 min")
+                        .mealType(food.getMealType())
                         .build());
             }
         }
@@ -237,6 +289,7 @@ public class RecommendationEngine {
                 .bookReferences(generateReferences(food))
                 .ingredients(food.getIngredients())
                 .instructions(food.getTranslatedInstructions())
+                .mealType(food.getMealType())
                 .build();
     }
 

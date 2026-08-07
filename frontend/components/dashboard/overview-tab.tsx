@@ -339,7 +339,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                 <div key={idx} className="border border-emerald-100 rounded-xl p-4 bg-emerald-50/10 font-sans space-y-2.5" style={{ pageBreakInside: 'avoid', breakInside: 'avoid', marginBottom: '16px' }}>
                   <div className="flex justify-between items-center border-b border-emerald-100 pb-2">
                     <span className="text-sm font-bold text-emerald-900">{m.time} &nbsp;·&nbsp; {m.type}</span>
-                    <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100">{m.meal?.confidenceScore || 75}% Match</span>
+
                   </div>
                   <h3 className="font-serif text-base font-bold text-gray-900">{m.meal?.title || 'Warm Moong Dal Khichdi'}</h3>
                   
@@ -426,7 +426,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                     {plan.days.map((d: any) => (
                       <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                         <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.breakfast?.title || 'Warm Moong Dal Khichdi'}</div>
-                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.breakfast?.confidenceScore || 75}% Match</div>
+
                       </td>
                     ))}
                   </tr>
@@ -435,7 +435,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                     {plan.days.map((d: any) => (
                       <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                         <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.lunch?.title || 'Warm Moong Dal Khichdi'}</div>
-                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.lunch?.confidenceScore || 75}% Match</div>
+
                       </td>
                     ))}
                   </tr>
@@ -444,7 +444,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                     {plan.days.map((d: any) => (
                       <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                         <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.snack?.title || 'Warming CCF Tea'}</div>
-                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.snack?.confidenceScore || 75}% Match</div>
+
                       </td>
                     ))}
                   </tr>
@@ -453,7 +453,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                     {plan.days.map((d: any) => (
                       <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                         <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.dinner?.title || 'Warm Moong Dal Khichdi'}</div>
-                        <div className="text-[10px] text-emerald-800 mt-0.5">{d.dinner?.confidenceScore || 75}% Match</div>
+
                       </td>
                     ))}
                   </tr>

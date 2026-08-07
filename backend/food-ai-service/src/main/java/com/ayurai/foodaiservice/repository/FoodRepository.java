@@ -16,4 +16,10 @@ public interface FoodRepository extends JpaRepository<Food, Long> {
     List<Food> findByRecipeNameContainingIgnoreCase(String name, Pageable pageable);
     
     List<Food> findByVegNonVegIgnoreCase(String vegNonVeg, Pageable pageable);
+
+    @Query("SELECT f FROM Food f WHERE " +
+           "(:vegNonVeg IS NULL OR f.vegNonVeg = :vegNonVeg) AND " +
+           "(:mealType IS NULL OR f.mealType = :mealType) " +
+           "ORDER BY f.id ASC")
+    List<Food> findFilteredFoods(String vegNonVeg, String mealType, Pageable pageable);
 }

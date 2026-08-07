@@ -11,7 +11,6 @@ import { DurationScreen } from '@/components/screens/duration-screen'
 import { LoaderScreen } from '@/components/screens/loader-screen'
 import { DashboardShell } from '@/components/dashboard/dashboard-shell'
 import { emptyProfile, type UserProfile } from '@/lib/types'
-import { recipes } from '@/lib/ayur-data'
 
 // Import backend API services
 import { AuthService } from '@/lib/api/authService'
@@ -121,128 +120,7 @@ export default function Page() {
     }
   }, [step, profile.planScope, profile.city, profile.season])
 
-  // Fetch dynamic menu when dashboard loads
-  useEffect(() => {
-    if (step === 'dashboard') {
-      const loadMenu = async () => {
-        try {
-          const menuData = await FoodAiService.getMenu(profile.diet)
-          if (menuData && menuData.length > 0) {
-            // Mutate the frozen recipes array in-place!
-            recipes.length = 0
-            const meals = ['Breakfast', 'Lunch', 'Dinner', 'Teas & Elixirs']
-            
-            menuData.forEach((item: any, index: number) => {
-              let isFetching = false
-              let loadedRec: any = null
-              
-              const recipeObj = {
-                id: String(item.id),
-                title: item.title,
-                meal: meals[index % meals.length] as any,
-                get dosha() {
-                  return loadedRec?.dosha || 'Tri-Doshic'
-                },
-                get time() {
-                  return loadedRec?.time || '30 min'
-                },
-                diet: item.diet || (profile.diet === 'veg' ? 'veg' : 'nonveg'),
-                image: item.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80',
-                
-                get summary() {
-                  if (loadedRec) {
-                    return `Ayurvedic Suitability: ${loadedRec.recommendationStatus} (${loadedRec.confidenceScore}% Match)
 
-Remarks: ${loadedRec.reason}`
-                  }
-                  if (!isFetching) {
-                    isFetching = true
-                    FoodAiService.getRecipeRecommendation(item.id)
-                      .then((res) => {
-                        loadedRec = res
-                        forceRender()
-                      })
-                      .catch((err) => {
-                        loadedRec = {
-                          recommendationStatus: 'Uncertain',
-                          confidenceScore: 50,
-                          reason: 'Failed to run Ayurvedic evaluation: ' + err.message,
-                        }
-                        forceRender()
-                      })
-                  }
-                  return 'Analyzing recipe compatibility using Ayurvedic RAG & Ollama LLM... Please wait...'
-                },
-                
-                get ingredients() {
-                  if (loadedRec) {
-                    const list: string[] = []
-                    if (loadedRec.ingredients) {
-                      const rawIngs = loadedRec.ingredients.split(',')
-                      rawIngs.forEach((ing: string) => {
-                        const trimmed = ing.trim()
-                        if (trimmed) {
-                          list.push(trimmed.charAt(0).toUpperCase() + trimmed.slice(1))
-                        }
-                      })
-                    }
-                    return list
-                  }
-                  return ['Loading ingredients check...']
-                },
-                
-                get steps() {
-                  if (loadedRec) {
-                    const list: string[] = []
-                    if (loadedRec.instructions) {
-                      const rawSteps = loadedRec.instructions.split(/\.\s+|\n+/)
-                      rawSteps.forEach((step: string) => {
-                        const trimmed = step.trim()
-                        if (trimmed) {
-                          const formatted = trimmed.endsWith('.') ? trimmed : trimmed + '.'
-                          list.push(formatted)
-                        }
-                      })
-                    }
-                    return list
-                  }
-                  return ['Please wait while the system evaluates this recipe...']
-                },
-
-                get benefits() {
-                  return loadedRec?.benefits || []
-                },
-
-                get nutrition() {
-                  return loadedRec?.nutritionSummary || null
-                },
-
-                get substitutions() {
-                  return loadedRec?.ingredientChanges || []
-                },
-
-                get risks() {
-                  return loadedRec?.risks || []
-                },
-
-                get references() {
-                  return loadedRec?.bookReferences || []
-                },
-              }
-              
-              recipes.push(recipeObj)
-            })
-            
-            forceRender()
-          }
-        } catch (err) {
-          console.error('Failed to load dynamic menu:', err)
-        }
-      }
-      
-      loadMenu()
-    }
-  }, [step])
 
   const handleSignUp = async () => {
     try {

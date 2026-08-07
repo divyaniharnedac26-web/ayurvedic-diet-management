@@ -39,25 +39,55 @@ public class FoodAiController {
 
     @GetMapping("/menu")
     public ResponseEntity<List<MenuItemResponse>> getMenu(
-            @RequestParam(value = "dietary", required = false) String dietary
+            @RequestParam(value = "dietary", required = false) String dietary,
+            @RequestParam(value = "diet", required = false) String diet,
+            @RequestParam(value = "mealType", required = false) String mealType,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "40") int size
     ) {
-        log.info("Request received: Get recipe menu list, dietary filter: {}", dietary);
+        String activeDiet = diet != null ? diet : dietary;
+        log.info("Request received: Get recipe menu list, dietary: {}, mealType: {}, page: {}, size: {}", activeDiet, mealType, page, size);
         
-        List<Food> foods;
-        if (dietary != null && !dietary.isBlank()) {
-            String filterVal = dietary.equalsIgnoreCase("veg") ? "Vegetarian" : "Non-Vegetarian";
-            foods = foodRepository.findByVegNonVegIgnoreCase(filterVal, PageRequest.of(0, 40));
-        } else {
-            foods = foodRepository.findLimitedFoods(PageRequest.of(0, 40));
+        String filterVeg = null;
+        if (activeDiet != null && !activeDiet.isBlank()) {
+            if (activeDiet.equalsIgnoreCase("veg")) {
+                filterVeg = "Vegetarian";
+            }
         }
         
+        String filterMeal = null;
+        if (mealType != null && !mealType.isBlank() && !mealType.equalsIgnoreCase("All")) {
+            String m = mealType.trim().toLowerCase();
+            if (m.contains("breakfast")) filterMeal = "Breakfast";
+            else if (m.contains("lunch")) filterMeal = "Lunch";
+            else if (m.contains("dinner") || m.contains("supper")) filterMeal = "Dinner";
+            else if (m.contains("tea") || m.contains("elixir")) filterMeal = "Tea & Elixirs";
+            else filterMeal = mealType;
+        }
+
+        List<Food> foods = foodRepository.findFilteredFoods(filterVeg, filterMeal, PageRequest.of(page, size));
+        
         List<MenuItemResponse> menu = foods.stream()
-                .map(f -> MenuItemResponse.builder()
-                        .id(f.getId())
-                        .title(f.getRecipeName())
-                        .image(f.getExtractedImageUrl() != null && !f.getExtractedImageUrl().isBlank() ? f.getExtractedImageUrl() : "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80")
-                        .diet("Non-Vegetarian".equalsIgnoreCase(f.getVegNonVeg()) ? "nonveg" : "veg")
-                        .build())
+                .map(f -> {
+                    String summaryVal = f.getHealthGoal();
+                    if (summaryVal == null || summaryVal.isBlank()) {
+                        summaryVal = "A balancing " + (f.getDoshaEffectVataPittaKapha() != null ? f.getDoshaEffectVataPittaKapha() : "Tri-Doshic") + " recipe.";
+                    } else {
+                        summaryVal = "Optimized for " + summaryVal.toLowerCase() + " and " + (f.getDigestibility() != null ? f.getDigestibility().toLowerCase() : "easy") + " digestion.";
+                    }
+                    
+                    return MenuItemResponse.builder()
+                            .id(f.getId())
+                            .title(f.getRecipeName())
+                            .image(f.getExtractedImageUrl() != null && !f.getExtractedImageUrl().isBlank() ? f.getExtractedImageUrl() : "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80")
+                            .diet("Non-Vegetarian".equalsIgnoreCase(f.getVegNonVeg()) ? "nonveg" : "veg")
+                            .dietType("Non-Vegetarian".equalsIgnoreCase(f.getVegNonVeg()) ? "nonveg" : "veg")
+                            .mealType(f.getMealType())
+                            .doshaEffect(f.getDoshaEffectVataPittaKapha() != null ? f.getDoshaEffectVataPittaKapha() : "Tri-Doshic")
+                            .totalTimeInMins(f.getTotalTimeInMins() != null ? f.getTotalTimeInMins() : 30)
+                            .summary(summaryVal)
+                            .build();
+                })
                 .collect(Collectors.toList());
                 
         return ResponseEntity.ok(menu);

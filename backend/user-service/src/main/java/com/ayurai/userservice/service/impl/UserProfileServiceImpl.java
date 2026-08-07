@@ -127,18 +127,20 @@ public class UserProfileServiceImpl implements UserProfileService {
         log.info("[DB WRITE] Initializing default UserProfile row for ID: {}", userId);
         UserProfile savedProfile = userProfileRepository.save(newProfile);
 
-        ClinicalConstraints constraints = ClinicalConstraints.builder()
-                .userId(userId)
-                .allergies(allergiesStr)
-                .medicalConditions("")
-                .foodIntolerances("")
-                .recentHealthEvents("")
-                .prescriptionUploaded(false)
-                .prescriptionFileUrl("")
-                .build();
+        if (clinicalConstraintsRepository.findByUserId(userId).isEmpty()) {
+            ClinicalConstraints constraints = ClinicalConstraints.builder()
+                    .userId(userId)
+                    .allergies(allergiesStr)
+                    .medicalConditions("")
+                    .foodIntolerances("")
+                    .recentHealthEvents("")
+                    .prescriptionUploaded(false)
+                    .prescriptionFileUrl("")
+                    .build();
 
-        log.info("[DB WRITE] Initializing default ClinicalConstraints row for ID: {}", userId);
-        clinicalConstraintsRepository.save(constraints);
+            log.info("[DB WRITE] Initializing default ClinicalConstraints row for ID: {}", userId);
+            clinicalConstraintsRepository.save(constraints);
+        }
 
         return savedProfile;
     }

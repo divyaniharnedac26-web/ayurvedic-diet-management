@@ -1,34 +1,134 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { recipes, type Recipe } from '@/lib/ayur-data'
+import { FoodAiService } from '@/lib/api/foodAiService'
 import type { UserProfile } from '@/lib/types'
 import { cn } from '@/lib/utils'
-import { Clock, Flame, Soup } from 'lucide-react'
+import { Clock, Flame, Soup, Loader2 } from 'lucide-react'
+import type { Recipe } from '@/lib/ayur-data'
 
 const filters = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Teas & Elixirs'] as const
 
 export function RecipesTab({ profile }: { profile: UserProfile }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>('All')
+  const [visible, setVisible] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+  
   const [open, setOpen] = useState<Recipe | null>(null)
+  const [detailLoading, setDetailLoading] = useState(false)
+  
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({})
+  const [modalImageBroken, setModalImageBroken] = useState(false)
 
-  const visible = recipes.filter(
-    (r) => (profile.diet === 'nonveg' || r.diet === 'veg') && (filter === 'All' || r.meal === filter),
-  )
+  useEffect(() => {
+    setModalImageBroken(false)
+  }, [open])
+
+  // Map singular/plural between frontend tabs and backend values
+  const mapMealType = (val: string): 'Breakfast' | 'Lunch' | 'Dinner' | 'Teas & Elixirs' => {
+    if (!val) return 'Lunch'
+    const v = val.toLowerCase().trim()
+    if (v.includes('breakfast')) return 'Breakfast'
+    if (v.includes('lunch')) return 'Lunch'
+    if (v.includes('dinner') || v.includes('supper')) return 'Dinner'
+    if (v.includes('tea') || v.includes('snack') || v.includes('elixir')) return 'Teas & Elixirs'
+    return 'Lunch'
+  }
+
+  // Parse instructions and ingredients
+  const parseIngredients = (str: string): string[] => {
+    if (!str) return []
+    return str.split(/,|\n/).map((s) => s.trim()).filter(Boolean)
+  }
+
+  const parseSteps = (str: string): string[] => {
+    if (!str) return []
+    return str.split(/\.\s+|\n+/).map((s) => s.trim()).filter(Boolean)
+  }
+
+  useEffect(() => {
+    const fetchRecipes = async () => {
+      setLoading(true)
+      try {
+        const data = await FoodAiService.getMenu(profile.diet, filter, 0, 100)
+        const mapped = data.map((item: any) => ({
+          id: String(item.id),
+          title: item.title,
+          meal: mapMealType(item.mealType),
+          dosha: item.doshaEffect || 'Tri-Doshic',
+          time: item.totalTimeInMins ? `${item.totalTimeInMins} min` : '30 min',
+          diet: item.dietType || item.diet || 'veg',
+          image: item.image,
+          summary: item.summary
+        }))
+        setVisible(mapped)
+      } catch (err) {
+        console.error('Failed to load recipes menu:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchRecipes()
+  }, [filter, profile.diet])
+
+  const handleRecipeClick = async (item: any) => {
+    setDetailLoading(true)
+    try {
+      const res = await FoodAiService.getRecipeRecommendation(item.id)
+      const recipeObj: Recipe = {
+        id: String(res.id || item.id),
+        title: res.title || item.title,
+        meal: mapMealType(res.mealType || item.meal),
+        dosha: res.dosha || item.dosha || 'Tri-Doshic',
+        time: res.time || item.time || '30 min',
+        diet: res.diet || item.diet || 'veg',
+        image: res.image || item.image || '/placeholder.svg',
+        summary: res.reason || res.summary || item.summary || '',
+        ingredients: parseIngredients(res.ingredients),
+        steps: parseSteps(res.instructions),
+        benefits: res.benefits || [],
+        risks: res.risks || [],
+        nutrition: res.nutritionSummary || null,
+        substitutions: (res.ingredientChanges || []).map((c: any) => ({
+          original: c.original,
+          substitute: c.substitute,
+          reason: c.reason
+        })),
+        references: (res.bookReferences || []).map((r: any) => ({
+          book: r.book,
+          chapter: r.chapter,
+          page: r.page
+        }))
+      }
+      setOpen(recipeObj)
+    } catch (err) {
+      console.error('Failed to load recipe details:', err)
+    } finally {
+      setDetailLoading(false)
+    }
+  }
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="font-serif text-3xl font-semibold text-forest">Recipes Library</h1>
-        <p className="mt-2 text-sm text-body">
-          Season-aware preparations filtered for your{' '}
-          <strong className="font-semibold text-forest">
-            {profile.diet === 'veg' ? 'strict vegetarian' : 'non-vegetarian'}
-          </strong>{' '}
-          path.
-        </p>
+      <header className="flex justify-between items-center">
+        <div>
+          <h1 className="font-serif text-3xl font-semibold text-forest">Recipes Library</h1>
+          <p className="mt-2 text-sm text-body">
+            Season-aware preparations filtered for your{' '}
+            <strong className="font-semibold text-forest">
+              {profile.diet === 'veg' ? 'strict vegetarian' : 'non-vegetarian'}
+            </strong>{' '}
+            path.
+          </p>
+        </div>
+        {detailLoading && (
+          <div className="flex items-center gap-2 text-xs text-sage font-medium bg-accent/40 px-3 py-1.5 rounded-full animate-pulse">
+            <Loader2 className="size-3.5 animate-spin" />
+            Loading details...
+          </div>
+        )}
       </header>
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Recipe categories">
@@ -51,59 +151,81 @@ export function RecipesTab({ profile }: { profile: UserProfile }) {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-        {visible.map((r) => (
-          <button
-            key={r.id}
-            type="button"
-            onClick={() => setOpen(r)}
-            className="card-elevated group overflow-hidden text-left transition-smooth hover:-translate-y-1 hover:border-mint/70"
-          >
-            <span className="relative block h-44 w-full overflow-hidden bg-accent">
-              <Image
-                src={r.image || '/placeholder.svg'}
-                alt={r.title}
-                fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <span
-                className={cn(
-                  'absolute right-3 top-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold',
-                  r.diet === 'veg' ? 'bg-veg-tint text-veg' : 'bg-nonveg-tint text-nonveg',
-                )}
-              >
-                <span className={cn('size-2 rounded-full', r.diet === 'veg' ? 'bg-veg' : 'bg-nonveg')} />
-                {r.diet === 'veg' ? 'Veg' : 'Non-Veg'}
-              </span>
-            </span>
-            <span className="block p-5">
-              <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-sage">
-                {r.meal}
-              </span>
-              <span className="mt-2 block font-serif text-lg font-semibold leading-snug text-forest">{r.title}</span>
-              <span className="mt-2 block line-clamp-2 text-sm leading-relaxed text-body">{r.summary}</span>
-              <span className="mt-4 flex items-center gap-4 border-t border-border pt-3 text-xs text-label">
-                <span className="flex items-center gap-1.5">
-                  <Flame className="size-3.5 text-sage" />
-                  {r.dosha}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Clock className="size-3.5 text-sage" />
-                  {r.time}
+      {loading ? (
+        <div className="flex flex-col justify-center items-center h-64 gap-3">
+          <Loader2 className="size-8 text-mint animate-spin" />
+          <span className="text-sm text-label animate-pulse">Fetching fresh Ayurvedic recipes...</span>
+        </div>
+      ) : visible.length === 0 ? (
+        <div className="text-center py-16 bg-card rounded-2xl border border-dashed border-border/80 shadow-sm">
+          <Soup className="size-10 text-sage/40 mx-auto mb-3" />
+          <p className="text-sm text-body font-medium">No recipes match this filter yet.</p>
+          <p className="text-xs text-label mt-1">Try switching categories or updating your diet profile.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {visible.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              disabled={detailLoading}
+              onClick={() => handleRecipeClick(r)}
+              className="card-elevated group overflow-hidden text-left transition-smooth hover:-translate-y-1 hover:border-mint/70 disabled:opacity-80"
+            >
+              <span className="relative block h-44 w-full overflow-hidden bg-accent">
+                <Image
+                  src={brokenImages[r.id] ? 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80' : (r.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80')}
+                  alt={r.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  onError={() => setBrokenImages((prev) => ({ ...prev, [r.id]: true }))}
+                />
+                <span
+                  className={cn(
+                    'absolute right-3 top-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold',
+                    r.diet === 'veg' ? 'bg-veg-tint text-veg' : 'bg-nonveg-tint text-nonveg',
+                  )}
+                >
+                  <span className={cn('size-2 rounded-full', r.diet === 'veg' ? 'bg-veg' : 'bg-nonveg')} />
+                  {r.diet === 'veg' ? 'Veg' : 'Non-Veg'}
                 </span>
               </span>
-            </span>
-          </button>
-        ))}
-      </div>
+              <span className="block p-5">
+                <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-sage">
+                  {r.meal}
+                </span>
+                <span className="mt-2 block font-serif text-lg font-semibold leading-snug text-forest">{r.title}</span>
+                <span className="mt-2 block line-clamp-2 text-sm leading-relaxed text-body">{r.summary}</span>
+                <span className="mt-4 flex items-center gap-4 border-t border-border pt-3 text-xs text-label">
+                  <span className="flex items-center gap-1.5">
+                    <Flame className="size-3.5 text-sage" />
+                    {r.dosha}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="size-3.5 text-sage" />
+                    {r.time}
+                  </span>
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <Dialog open={Boolean(open)} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto p-0">
           {open && (
             <>
               <div className="relative h-52 w-full overflow-hidden">
-                <Image src={open.image || '/placeholder.svg'} alt={open.title} fill sizes="100vw" className="object-cover" />
+                <Image
+                  src={modalImageBroken ? 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80' : (open.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80')}
+                  alt={open.title}
+                  fill
+                  sizes="100vw"
+                  className="object-cover"
+                  onError={() => setModalImageBroken(true)}
+                />
               </div>
               <div className="p-7">
                 <DialogHeader className="text-left">
