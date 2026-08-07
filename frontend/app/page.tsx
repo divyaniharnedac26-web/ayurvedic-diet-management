@@ -36,7 +36,7 @@ export default function Page() {
       const pitta = me.assessmentResult?.prakriti?.pitta || me.assessmentResult?.pittaScore || 33
       const kapha = me.assessmentResult?.prakriti?.kapha || me.assessmentResult?.kaphaScore || 34
       update({
-        fullName: me.firstName + ' ' + me.lastName,
+        name: me.firstName + ' ' + me.lastName,
         email: me.email,
         dateOfBirth: me.dateOfBirth,
         gender: me.gender,

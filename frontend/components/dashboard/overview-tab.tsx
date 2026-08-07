@@ -7,7 +7,7 @@ import { MeditationTracker, SleepTracker, StepsTracker } from '@/components/dash
 import type { UserProfile } from '@/lib/types'
 import { useWellness } from '@/lib/wellness-store'
 import { Flame, FileDown, Leaf, Sparkles, Thermometer } from 'lucide-react'
-import { dinacharya, foodsToAvoid, foodsToFavor, herbs, recipes, doshaDetails } from '@/lib/ayur-data'
+import { dinacharya, foodsToAvoid, foodsToFavor, herbs, doshaDetails } from '@/lib/ayur-data'
 
 export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: any }) {
   const firstName = (profile.name || 'Jane Doe').split(' ')[0]
@@ -240,14 +240,14 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <tbody>
               <tr>
-                <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingRight: '12px', fontSize: '14px' }}>
+                <td style={{ width: '50%', verticalAlign: 'top', paddingRight: '12px', fontSize: '14px' }}>
                   <h3 className="font-sans font-bold text-xs uppercase text-gray-500 tracking-wider">User Profile</h3>
                   <p className="mt-1 font-sans"><strong className="font-semibold text-gray-700">Name:</strong> {profile.name || 'Jane Doe'}</p>
                   <p className="font-sans"><strong className="font-semibold text-gray-700">DOB:</strong> {profile.dateOfBirth}</p>
                   <p className="font-sans"><strong className="font-semibold text-gray-700">Gender:</strong> {profile.gender}</p>
                   <p className="font-sans"><strong className="font-semibold text-gray-700">Height:</strong> {profile.height} cm &nbsp;|&nbsp; <strong className="font-semibold text-gray-700">Weight:</strong> {profile.weight} kg</p>
                 </td>
-                <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingLeft: '12px', fontSize: '14px' }}>
+                <td style={{ width: '50%', verticalAlign: 'top', paddingLeft: '12px', fontSize: '14px' }}>
                   <h3 className="font-sans font-bold text-xs uppercase text-gray-500 tracking-wider">Metabolic & Environmental Context</h3>
                   <p className="mt-1 font-sans"><strong className="font-semibold text-gray-700">Location:</strong> {profile.city ? `${profile.city}, ${profile.state}, ${profile.country}` : profile.country}</p>
                   <p className="font-sans"><strong className="font-semibold text-gray-700">Season:</strong> {plan?.season || profile.season}</p>
@@ -299,7 +299,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
           <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '12px' }}>
             <tbody>
               <tr>
-                <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingRight: '12px' }}>
+                <td style={{ width: '50%', verticalAlign: 'top', paddingRight: '12px' }}>
                   <h3 className="font-sans font-bold text-xs uppercase text-emerald-800 tracking-wider" style={{ marginBottom: '8px' }}>Foods to Favor</h3>
                   <ul className="mt-2 space-y-1.5 text-sm list-disc pl-4 text-gray-700 font-sans">
                     {printFavor.map((f, i) => (
@@ -307,7 +307,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                     ))}
                   </ul>
                 </td>
-                <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingLeft: '12px' }}>
+                <td style={{ width: '50%', verticalAlign: 'top', paddingLeft: '12px' }}>
                   <h3 className="font-sans font-bold text-xs uppercase text-red-800 tracking-wider" style={{ marginBottom: '8px' }}>Foods to Avoid</h3>
                   <ul className="mt-2 space-y-1.5 text-sm list-disc pl-4 text-gray-700 font-sans">
                     {printAvoid.map((f, i) => (
@@ -507,7 +507,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                       <tbody>
                         <tr>
-                          <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingRight: '8px' }}>
+                          <td style={{ width: '50%', verticalAlign: 'top', paddingRight: '8px' }}>
                             <div className="bg-white p-3 rounded-lg border border-gray-100" style={{ background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: '8px', padding: '12px', minHeight: '110px' }}>
                               <h4 className="font-bold text-emerald-900 font-serif uppercase tracking-wider text-[10px]" style={{ margin: '0 0 6px 0' }}>🌅 Breakfast Rotation</h4>
                               <ul className="space-y-1.5 list-disc pl-4" style={{ margin: '0', paddingLeft: '16px', fontSize: '12px' }}>
@@ -525,7 +525,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                               </ul>
                             </div>
                           </td>
-                          <td style={{ width: '50%', valign: 'top', verticalAlign: 'top', paddingLeft: '8px' }}>
+                          <td style={{ width: '50%', verticalAlign: 'top', paddingLeft: '8px' }}>
                             <div className="bg-white p-3 rounded-lg border border-gray-100" style={{ background: '#FFFFFF', border: '1px solid #E5E7EB', borderRadius: '8px', padding: '12px', minHeight: '110px' }}>
                               <h4 className="font-bold text-emerald-900 font-serif uppercase tracking-wider text-[10px]" style={{ margin: '0 0 6px 0' }}>🥗 Lunch Rotation</h4>
                               <ul className="space-y-1.5 list-disc pl-4" style={{ margin: '0', paddingLeft: '16px', fontSize: '12px' }}>

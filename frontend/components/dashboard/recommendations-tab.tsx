@@ -5,8 +5,18 @@ import { Check, Clock3, FlaskConical, X } from 'lucide-react'
 
 export function RecommendationsTab({ plan }: { plan?: any }) {
   // Parse dynamic dinacharya and herbs from plan
-  let parsedDinacharya = []
-  let parsedHerbs = []
+  interface DinacharyaItem {
+    time: string;
+    title: string;
+    detail: string;
+  }
+  interface HerbItem {
+    name: string;
+    dose: string;
+    use: string;
+  }
+  let parsedDinacharya: DinacharyaItem[] = []
+  let parsedHerbs: HerbItem[] = []
   let dynamicFavor = foodsToFavor
   let dynamicAvoid = foodsToAvoid
 
