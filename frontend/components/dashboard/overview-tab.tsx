@@ -99,8 +99,23 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
     printHerbs = herbs.map(h => ({ name: h.name, dose: h.dose, use: h.use }))
   }
 
+  // Fallback meal names so the PDF's Meal Planning section always renders,
+  // even if the dynamic plan hasn't loaded yet (mirrors the same fallback
+  // pattern already used above for printDinacharya/printHerbs/printFavor/printAvoid).
+  const fallbackDayPlan = {
+    breakfast: { title: 'Warm Moong Dal Khichdi' },
+    lunch: { title: 'Warm Moong Dal Khichdi' },
+    snack: { title: 'Warming CCF Tea' },
+    dinner: { title: 'Warm Moong Dal Khichdi' },
+  }
+  const fallbackDays = Array.from({ length: 7 }, (_, i) => ({
+    dayNumber: i + 1,
+    ...fallbackDayPlan,
+  }))
+
   // Determine layout templates based on duration
-  const daysCount = plan?.days?.length || 7
+  const mealDays = plan?.days && plan.days.length > 0 ? plan.days : fallbackDays
+  const daysCount = mealDays.length
   const isOneDay = daysCount === 1
   const isSevenDays = daysCount === 7
   const isThirtyDays = daysCount > 7
@@ -326,15 +341,15 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
         </div>
 
         {/* Template 1: 1-Day Cleanse Layout */}
-        {isOneDay && plan?.days?.[0] && (
+        {isOneDay && mealDays?.[0] && (
           <div style={{ marginBottom: '28px' }}>
             <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif" style={{ marginBottom: '16px' }}>1-Day Detailed Cleansing Schedule</h2>
             <div className="space-y-6">
               {[
-                { time: '8:00 AM', type: '🌅 Breakfast', meal: plan.days[0].breakfast },
-                { time: '12:30 PM', type: '🥗 Lunch', meal: plan.days[0].lunch },
-                { time: '3:30 PM', type: '🍵 Snacks / Tea Time', meal: plan.days[0].snack },
-                { time: '7:00 PM', type: '🌙 Dinner', meal: plan.days[0].dinner }
+                { time: '8:00 AM', type: '🌅 Breakfast', meal: mealDays[0].breakfast },
+                { time: '12:30 PM', type: '🥗 Lunch', meal: mealDays[0].lunch },
+                { time: '3:30 PM', type: '🍵 Snacks / Tea Time', meal: mealDays[0].snack },
+                { time: '7:00 PM', type: '🌙 Dinner', meal: mealDays[0].dinner }
               ].map((m, idx) => (
                 <div key={idx} className="border border-emerald-100 rounded-xl p-4 bg-emerald-50/10 font-sans space-y-2.5" style={{ pageBreakInside: 'avoid', breakInside: 'avoid', marginBottom: '16px' }}>
                   <div className="flex justify-between items-center border-b border-emerald-100 pb-2">
@@ -407,7 +422,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
         )}
 
         {/* Template 2: 7-Day Matrix Layout */}
-        {isSevenDays && plan?.days && (
+        {isSevenDays && mealDays && (
           <div style={{ marginBottom: '28px' }}>
             <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif" style={{ marginBottom: '12px' }}>7-Day Weekly Meal Matrix</h2>
             <div className="overflow-x-auto border border-gray-200 rounded-lg" style={{ marginBottom: '28px', pageBreakInside: 'avoid', breakInside: 'avoid' }}>
@@ -415,7 +430,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                 <thead>
                   <tr className="bg-emerald-900 text-white font-semibold">
                     <th className="p-2 border border-gray-300 w-[12%] text-left" style={{ width: '12%', border: '1px solid #E0E0E0', padding: '10px 8px' }}>Meal</th>
-                    {plan.days.map((d: any) => (
+                    {mealDays.map((d: any) => (
                       <th key={d.dayNumber} className="p-2 border border-gray-300 text-center font-bold" style={{ width: '12.5%', border: '1px solid #E0E0E0', padding: '10px 8px' }}>Day {d.dayNumber}</th>
                     ))}
                   </tr>
@@ -423,7 +438,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                 <tbody>
                   <tr className="bg-white">
                     <td className="p-2 border border-gray-300 font-bold bg-gray-50 text-emerald-950" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>🌅 Breakfast</td>
-                    {plan.days.map((d: any) => (
+                    {mealDays.map((d: any) => (
                       <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                         <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.breakfast?.title || 'Warm Moong Dal Khichdi'}</div>
 
@@ -432,7 +447,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                   </tr>
                   <tr className="bg-gray-50/30">
                     <td className="p-2 border border-gray-300 font-bold bg-gray-50 text-emerald-950" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>🥗 Lunch</td>
-                    {plan.days.map((d: any) => (
+                    {mealDays.map((d: any) => (
                       <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                         <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.lunch?.title || 'Warm Moong Dal Khichdi'}</div>
 
@@ -441,7 +456,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                   </tr>
                   <tr className="bg-white">
                     <td className="p-2 border border-gray-300 font-bold bg-gray-50 text-emerald-950" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>🍵 Snacks / Tea</td>
-                    {plan.days.map((d: any) => (
+                    {mealDays.map((d: any) => (
                       <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                         <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.snack?.title || 'Warming CCF Tea'}</div>
 
@@ -450,7 +465,7 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
                   </tr>
                   <tr className="bg-gray-50/30">
                     <td className="p-2 border border-gray-300 font-bold bg-gray-50 text-emerald-950" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>🌙 Dinner</td>
-                    {plan.days.map((d: any) => (
+                    {mealDays.map((d: any) => (
                       <td key={d.dayNumber} className="p-2 border border-gray-300 text-center leading-tight" style={{ border: '1px solid #E0E0E0', padding: '10px 8px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                         <div className="font-semibold text-gray-900 line-clamp-3" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.dinner?.title || 'Warm Moong Dal Khichdi'}</div>
 
@@ -488,14 +503,14 @@ export function OverviewTab({ profile, plan }: { profile: UserProfile; plan?: an
         )}
 
         {/* Template 3: 30-Day Seasonal Planner Layout */}
-        {isThirtyDays && plan?.days && (
+        {isThirtyDays && mealDays && (
           <div style={{ marginBottom: '28px' }}>
             <h2 className="text-xl font-bold text-emerald-950 border-b pb-1.5 border-emerald-800/20 font-serif" style={{ marginBottom: '12px' }}>30-Day Seasonal Planner</h2>
             
             <div style={{ marginBottom: '24px' }}>
               {[0, 1, 2, 3].map((weekNum) => {
                 const startDay = weekNum * 7;
-                const weekDays = plan.days.slice(startDay, startDay + 7);
+                const weekDays = mealDays.slice(startDay, startDay + 7);
                 if (weekDays.length === 0) return null;
                 return (
                   <div key={weekNum} className="border border-gray-200 rounded-xl p-5 bg-gray-50/10 font-sans" style={{ pageBreakInside: 'avoid', breakInside: 'avoid', marginBottom: '20px', padding: '16px' }}>
